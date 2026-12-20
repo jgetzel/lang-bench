@@ -1,6 +1,6 @@
 # lang-bench
 
-The same programs in hpl (high-perf-lean, an optimizing Lean 4 compiler), Lean's own compiler, C, Rust, Go, C# and Haskell,
+The same programs in hpl ([Leaner](https://github.com/jgetzel/leaner), an optimizing Lean 4 compiler whose command is `hpl`), Lean's own compiler, C, Rust, Go, C# and Haskell,
 measured for time, instructions, cache behaviour, peak memory, binary size, start-up and allocations. RESULTS.md has the latest
 wall-time comparison. `hpl-bench/` holds hpl's own benchmarks and its regression gate (`tools/hpl-at.sh <hpl> gate.sh`).
 
