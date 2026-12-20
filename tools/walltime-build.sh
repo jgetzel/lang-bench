@@ -10,11 +10,10 @@ case ${1:-} in
 one)
   shift; p=$1 b=$2 src=$3 mode=$4
   d=$W/$p/$b-$mode; mkdir -p "$d"
-  export PATH=$G/bin:$PATH LEAN_CC=$G/bin/leaner-cc
+  . "$ROOT/tools/leaner-link.sh"; LEANER_TC=$G
   opts=(); [ "$mode" != typed ] || opts=(-Z typed)
   { LEAN_PATH=$LEANER_LEAN_PATH "$HPL" "$ROOT/$src/Main.lean" -o "$d/main.c" --runtime leaner "${opts[@]}" &&
-    leanc -O3 -DNDEBUG -c "$d/main.c" -o "$d/main.o" &&
-    { leanc "$d/main.o" -o "$d/main" || { leanc -c tools/annot_stub.c -o "$d/stub.o" && leanc "$d/main.o" "$d/stub.o" -o "$d/main"; }; }; } > "$d/log" 2>&1 || { rm -f "$d/main"; echo "build FAIL $p $b $mode"; }
+    leaner_link "$d/main"; } > "$d/log" 2>&1 || { rm -f "$d/main"; echo "build FAIL $p $b $mode"; }
   exit 0 ;;
 rust)
   shift; p=$1

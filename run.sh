@@ -7,7 +7,7 @@
 #        LEANER_LEAN_PATH=<directory of Leaner.Annot's .olean files> (default: .lake/build/lib/lean of the repository the binary is in)
 #        LB_WAIT_LOAD=<n>: before the first timed run wait until the 1-minute load is under n (LB_WAIT_MAX=300 seconds at most, then exit 3)
 #        HPL_COMMIT=<what to record as hpl's version when the binary is not in a git checkout>
-#   --rt: also hpl-rt-mi and hpl-rt-hpl rows: leaner --runtime leaner --allocator mimalloc | hpl (allocs NA: no Lean allocator to count).
+#   --rt: also hpl-rt-mi and hpl-rt-hpl rows: leaner --runtime leaner --allocator mimalloc | leaner (allocs NA: no Lean allocator to count).
 #   --nonative: also hpl-nonative rows (leaner -Z disable=native,namerules), the same sources (#1296, #1297: -Z disable=native,namerules costs nothing?).
 #   hpl rows: before the first build tools/hpl-probe.sh compiles a program that imports Leaner.Annot with HPL and LEANER_LEAN_PATH and exits 3 on an error or an abi.mismatch record
 #        (a stale hpl-ship, #1317); tools/ship-hpl.sh refreshes hpl-ship from a built checkout.
@@ -99,18 +99,11 @@ lean_c() { # lean_c SRC OUTBASE BACKEND [HPL-FLAGS]
   else
     (cd "$(dirname "$src")" && LEAN_PATH=$LEANER_LEAN_PATH lean -c "$o.c" "$(basename "$src")") > "$o.log" 2>&1 || { ERR="lean: $(grep -m1 error "$o.log" | cut -c1-200)"; return 1; }
   fi
-  # hpl rows build the way a release build does (#1350): the toolchain hpl's lakefile resolves (lake query leanercc: clang, Lean's runtime as ThinLTO bitcode, release link flags);
-  # lean rows keep plain leanc. The subshell keeps its PATH and LEAN_CC away from every other row.
   if [ "$be" = hpl ]; then
-    ( G=$(cd "$HPL_ROOT" && lake query leanercc) || exit 1; export PATH=$G/bin:$PATH LEAN_CC=$G/bin/leaner-cc
-      leanc -c "$ROOT/tools/annot_stub.c" -o "$o.stub.o" 2>> "$o.log" || { ERR="tools/annot_stub.c did not compile"; return 1; }  # for sources that import Leaner.Annot
-      leanc -O3 -DNDEBUG -c "$o.c" -o "$o.o" >> "$o.log" 2>&1 && leanc "$o.o" "$o.stub.o" -o "$o" >> "$o.log" 2>&1 || { ERR="leanc: $(grep -m1 error "$o.log" | cut -c1-200)"; return 1; }
-      case "${4:-}" in *"--runtime leaner"*) exit 0 ;; esac
-      [ -f "$B/lean_count.o" ] || leanc -O2 -c tools/lean_count.c -o "$B/lean_count.o"
-      leanc "$o.o" "$o.stub.o" "$B/lean_count.o" -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_alloc_small_object_core -o "$o-count" >> "$o.log" 2>&1
-    ) || return 1
+    . "$ROOT/tools/leaner-link.sh"
+    leaner_link "$o" >> "$o.log" 2>&1 || { ERR="leanc: $(grep -m1 error "$o.log" | cut -c1-200)"; return 1; }
   else
-    leanc -c "$ROOT/tools/annot_stub.c" -o "$o.stub.o" 2>> "$o.log" || { ERR="tools/annot_stub.c did not compile"; return 1; }  # for sources that import Leaner.Annot
+    leanc -c "$ROOT/tools/annot_stub.c" -o "$o.stub.o" 2>> "$o.log" || { ERR="tools/annot_stub.c did not compile"; return 1; }
     leanc -O3 -DNDEBUG -c "$o.c" -o "$o.o" >> "$o.log" 2>&1 && leanc "$o.o" "$o.stub.o" -o "$o" >> "$o.log" 2>&1 || { ERR="leanc: $(grep -m1 error "$o.log" | cut -c1-200)"; return 1; }
     [ -f "$B/lean_count.o" ] || leanc -O2 -c tools/lean_count.c -o "$B/lean_count.o"
     leanc "$o.o" "$o.stub.o" "$B/lean_count.o" -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_alloc_small_object_core -o "$o-count" >> "$o.log" 2>&1
@@ -118,14 +111,14 @@ lean_c() { # lean_c SRC OUTBASE BACKEND [HPL-FLAGS]
 }
 build_lean() { NOTE=""; lean_c "$ROOT/$2/Main.lean" "$B/$1/lean$3" lean && BUILDS=("lean$3|$B/$1/lean$3|stderr:$B/$1/lean$3-count|$B/$1/lean$3"); }
 build_hpl()  {
-  NOTE=""; lean_c "$ROOT/$2/Main.lean" "$B/$1/hpl$3" hpl && BUILDS=("hpl$3|$B/$1/hpl$3|stderr:$B/$1/hpl$3-count|$B/$1/hpl$3") || return 1
-  [ $nonative = 0 ] || { lean_c "$ROOT/$2/Main.lean" "$B/$1/hpl$3-nonative" hpl "-Z disable=native,namerules" && BUILDS+=("hpl$3-nonative|$B/$1/hpl$3-nonative|stderr:$B/$1/hpl$3-nonative-count|$B/$1/hpl$3-nonative"); }
+  NOTE=""; lean_c "$ROOT/$2/Main.lean" "$B/$1/hpl$3" hpl && BUILDS=("hpl$3|$B/$1/hpl$3|none|$B/$1/hpl$3") || return 1
+  [ $nonative = 0 ] || { lean_c "$ROOT/$2/Main.lean" "$B/$1/hpl$3-nonative" hpl "-Z disable=native,namerules" && BUILDS+=("hpl$3-nonative|$B/$1/hpl$3-nonative|none|$B/$1/hpl$3-nonative"); }
   [ $rt = 0 ] || { local ra
-    for ra in mi:mimalloc hpl:hpl; do
+    for ra in mi:mimalloc hpl:leaner; do
       lean_c "$ROOT/$2/Main.lean" "$B/$1/hpl$3-rt-${ra%%:*}" hpl "--runtime leaner --allocator ${ra#*:}" || { RTREC+=("hpl$3-rt-${ra%%:*}|$(grep '^leaner: ' "$B/$1/hpl$3-rt-${ra%%:*}.log" | tail -1 | cut -c1-300)"); ERR=""; continue; }
       BUILDS+=("hpl$3-rt-${ra%%:*}|$B/$1/hpl$3-rt-${ra%%:*}|none|$B/$1/hpl$3-rt-${ra%%:*}")
     done; }
-  [ $alloc = 0 ] || { lean_c "$ROOT/$2/Main.lean" "$B/$1/hpl$3-noreuse" hpl "-Z disable=reuse" && BUILDS+=("hpl$3-noreuse|$B/$1/hpl$3-noreuse|stderr:$B/$1/hpl$3-noreuse-count|$B/$1/hpl$3-noreuse"); }
+  [ $alloc = 0 ] || { lean_c "$ROOT/$2/Main.lean" "$B/$1/hpl$3-noreuse" hpl "-Z disable=reuse" && BUILDS+=("hpl$3-noreuse|$B/$1/hpl$3-noreuse|none|$B/$1/hpl$3-noreuse"); }
 }
 # with_alloc PROGRAM OUT COMPILE...: for mimalloc and jemalloc, runs COMPILE -o OUT-<allocator> with the library put before libc,
 # and checks at the start size that the loader binds malloc to that library (else the build fails: malloc is still glibc's).

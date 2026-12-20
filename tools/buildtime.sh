@@ -25,7 +25,8 @@ bt_run() { # bt_run KIND RUN: every stage of S in $D, one line each in $D.raw; 1
 }
 buildtime() {
   local l=$1 name=$2 src=$ROOT/$3 D=$B/bt S=() edit="" i
-  local cc="clang|leanc -O3 -DNDEBUG -c x.c -o x.o" ld="link|leanc x.o stub.o -o out"
+  local pre=""; [[ $l == hpl ]] && { . "$ROOT/tools/leaner-link.sh"; leaner_toolchain || return; pre="PATH=$LEANER_TC/bin:\$PATH LEAN_CC=$LEANER_TC/bin/leaner-cc "; }
+  local cc="clang|${pre}leanc -O3 -DNDEBUG -c x.c -o x.o" ld="link|leanc x.o stub.o -o out"; [[ $l == hpl ]] && ld="link|{ ${pre}leanc x.o -o out || ${pre}leanc x.o stub.o -o out; }"
   local rtf=""; case $name in *-rt-mi) rtf="--runtime leaner --allocator mimalloc" ;; *-rt-hpl) rtf="--runtime leaner --allocator leaner" ;; esac
   local hpl="LEAN_PATH=$LEANER_LEAN_PATH $HPL src/Main.lean -o x.c $rtf" lean="cd src && LEAN_PATH=$LEANER_LEAN_PATH lean"
   BT=$NA5
@@ -39,7 +40,7 @@ buildtime() {
     cs-aot) S=("dotnet|dotnet publish p/p.csproj -c Release -o out --no-restore --disable-build-servers") ;;&
     cs-jit|cs-aot) edit='Main.cs|class LbRebuild { public const int lbRebuild = 0; }' ;;
     lean-*) S=("lean|$lean -c ../x.c Main.lean" "$cc" "$ld") ;;
-    hpl-*) S=("hpl|$leaner -Z timings 2>> $D.timings" "$cc" "$ld") ;;
+    hpl-*) S=("hpl|$hpl -Z timings 2>> $D.timings" "$cc" "$ld") ;;
     *) return ;;
   esac
   : > "$D.raw"; : > "$D.prof"; : > "$D.timings"
