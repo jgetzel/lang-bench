@@ -1,0 +1,24 @@
+slotstate A/B on the ryzen-5-5600x, pause 12:03-14:02 (job j14415), Bench.lean 300000 runs, perf instructions:u, load_start 1.28 3.02 5.02
+A: hpl-ship bad7339839 (compiler-equal to a60668d9de = 6295d96305^), B: hpl at 6295d96305
+A run=1 wall_ms=163
+B run=1 wall_ms=159.2
+A run=2 wall_ms=153.2
+B run=2 wall_ms=158.7
+A run=3 wall_ms=153
+B run=3 wall_ms=160.8
+A run=4 wall_ms=154.4
+B run=4 wall_ms=160.1
+A run=5 wall_ms=157.9
+B run=5 wall_ms=161.4
+A run=6 wall_ms=154.2
+B run=6 wall_ms=160.2
+A run=7 wall_ms=154.8
+B run=7 wall_ms=158.2
+A run=8 wall_ms=162.6
+B run=8 wall_ms=159.8
+A run=9 wall_ms=154.7
+B run=9 wall_ms=160
+A run=10 wall_ms=153.8
+B run=10 wall_ms=158.2
+median wall_ms A 154.55 B 159.9 (B/A 1.035); instructions_u A 3014315249 B 3052390247 (B/A 1.0126)
+ext_load column of the script was broken (-1.00 everywhere) and is not used

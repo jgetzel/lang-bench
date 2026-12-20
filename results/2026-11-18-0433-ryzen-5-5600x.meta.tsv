@@ -1,0 +1,29 @@
+date	2026-11-18T04:33:15-08:00
+host	ryzen-5-5600x
+cpu	AMD Ryzen 5 5600X 6-Core Processor
+load_start	0.69 1.87 2.60
+runs	5
+pinned	no
+mem_limit	12G
+quiet_at_start	yes
+version_lean	Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+version_leanc_clang	clang version 23.1.0 (https://github.com/llvm/llvm-project ea7d852a70e8bdfaf601d6626a760f9771b2c4b4)
+version_hpl	hpl at 3b087e874b65381c180c9a611a9e0d776b592307, binary sha256 9de9ab3aa41b
+version_clang	clang version 21.1.8
+version_rustc	rustc 1.99.0 (b940084d7 2026-09-28) (built from a source tarball)
+version_go	go version go1.26.10 linux/amd64
+version_dotnet	10.0.403
+version_ghc	9.10.3
+version_perf	perf version 7.3.1
+hw_mem_fills_event	none on this CPU
+nmi_watchdog	1
+flags_lean	lean -c; leanc -O3 -DNDEBUG (what lake's release build passes)
+flags_hpl	hpl --all --release (library copies; every hpl row, also hpl-noreuse: --all --release --disable reuse); then as lean
+flags_c	clang -O2 | -O3, -lm
+flags_rust	rustc --edition 2021 -C opt-level=3 (cargo's release profile)
+flags_go	go build
+flags_cs	net10.0 Release, InvariantGlobalization, ImplicitUsings (the Benchmarks Game entries need it); jit: dotnet build, TieredPGO default; aot: PublishAot
+flags_haskell	ghc -O2 -rtsopts
+load_first_row	0.76 1.83 2.58 after a wait of 0 s for load under 1.3
+mimalloc_lean	mimalloc v3.4.5 (sha256 19a43af0645c) clang clang version 21.1.8 -O3 -DNDEBUG -DMI_SECURE=0 -DMI_MAX_ALIGN_SIZE=8 -DMI_MALLOC_OVERRIDE -Wno-unused-function -ftls-model=local-exec -fPIC (rows c O2-mi, O3-mi and rust mi: statically linked, malloc/free overridden; allocs NA: the LD_PRELOAD counter cannot see it, the call counts are those of the c and rust rows)
+load_end	1.19 1.44 2.22

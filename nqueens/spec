@@ -1,0 +1,5 @@
+# nqueens: all solutions of the N-queens problem, as lists that share their tails; prints how many.
+group=functional
+args=13
+start=4
+sha256=eae643511b97dc0b433fa0f027cbb9b17008754b3701c98ef5bc02dc697ae2c3

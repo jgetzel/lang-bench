@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Lean's bundled clang as LEAN_CC. Compile steps (-c) use clang; anything else links via Nix cc.
+T=$(dirname "$(dirname "$(cd "$(dirname "$0")" && elan which lean)")")
+for a in "$@"; do
+  if [ "$a" = -c ]; then
+    SYS=$(echo | cc -E -v -x c - 2>&1 | sed -n '/^#include <...>/,/^End/p' | grep '^ /.*glibc' | sed 's/^ /-isystem /')
+    exec "$T/bin/clang" -isystem "$T/include/clang" $SYS "$@"
+  fi
+done
+exec cc "$@" -L"$T/lib"

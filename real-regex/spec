@@ -1,0 +1,5 @@
+# real-regex: one of the eight bench/real programs of high-perf-lean (research/27); prints match counts and hash
+group=real
+args=3000
+start=10
+sha256=8fa3fa8b6838e5e80fbf899240fb5df5255db2d73db35b781026ce63085c9860

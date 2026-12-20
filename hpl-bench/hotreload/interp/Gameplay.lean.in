@@ -1,0 +1,10 @@
+import State
+def W : Float := 1000.0
+def bounce (p v : Float) : Float × Float :=
+  let q := p + v * (1.0 / 60.0)
+  if q < 0.0 then (-q, -v) else if q >= W then (2.0 * W - q, -v) else (q, v)
+@[export gp_tick] def tick (es : Array Entity) : Array Entity :=
+  es.map fun e =>
+    let (x, vx) := bounce e.x e.vx
+    let (y, vy) := bounce e.y (e.vy GRAVITY)
+    { e with x := x, y := y, vx := vx, vy := vy }

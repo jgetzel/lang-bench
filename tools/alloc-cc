@@ -1,0 +1,4 @@
+#!/bin/sh
+# rustc's linker for run.sh --alloc: cc with the allocator library $LB_ALLOC before everything else, so that the dynamic
+# loader finds its malloc before libc's (rustc puts -C link-arg and -l after libc, where the library is found too late).
+exec cc -Wl,--no-as-needed "-l$LB_ALLOC" -Wl,--as-needed "$@"

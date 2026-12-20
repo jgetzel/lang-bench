@@ -1,0 +1,6 @@
+# mat4: a chain of N 4x4 matrix products P := norm(P * R(i % 3)), a matrix as `Array (Array Float)` of constant lengths.
+# Output: the bits of the sum of P's entries.
+group=shape
+args=12000000
+start=1
+sha256=cca939ae802dd8b03b98d306ce9527ca763aab9966662da523b52eb4ac149345

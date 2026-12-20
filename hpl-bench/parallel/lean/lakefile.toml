@@ -1,0 +1,6 @@
+name = "par"
+defaultTargets = ["par"]
+
+[[lean_exe]]
+name = "par"
+root = "Par"

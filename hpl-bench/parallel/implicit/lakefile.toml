@@ -1,0 +1,6 @@
+name = "break"
+defaultTargets = ["break"]
+
+[[lean_exe]]
+name = "break"
+root = "Break"

@@ -1,0 +1,3 @@
+build/
+lean/.lake/
+lean_unchecked/.lake/

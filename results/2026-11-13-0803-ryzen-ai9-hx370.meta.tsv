@@ -1,0 +1,25 @@
+date	2026-11-13T08:03:02-08:00
+host	ryzen-ai9-hx370
+cpu	AMD Ryzen AI 9 HX 370 w/ Radeon 890M
+load_start	11.59 20.19 24.51
+runs	2
+pinned	no
+mem_limit	12G
+quiet	no: load is 2 or more, the times are not to be reported
+version_lean	Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+version_leanc_clang	clang version 23.1.0 (https://github.com/llvm/llvm-project ea7d852a70e8bdfaf601d6626a760f9771b2c4b4)
+version_hpl	hpl at 14e9498a, binary sha256 3476243c45c3
+version_clang	clang version 21.1.8
+version_rustc	rustc 1.99.0 (b940084d7 2026-09-28) (built from a source tarball)
+version_go	go version go1.26.10 linux/amd64
+version_dotnet	10.0.403
+version_ghc	9.10.3
+version_perf	perf version 7.3.1
+flags_lean	lean -c; leanc -O3 -DNDEBUG (what lake's release build passes)
+flags_hpl	hpl --all; then as lean
+flags_c	clang -O2 | -O3, -lm
+flags_rust	rustc --edition 2021 -C opt-level=3 (cargo's release profile)
+flags_go	go build
+flags_cs	net10.0 Release, InvariantGlobalization; jit: dotnet build, TieredPGO default; aot: PublishAot
+flags_haskell	ghc -O2 -rtsopts
+load_end	9.32 17.11 22.99

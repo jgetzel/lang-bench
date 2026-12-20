@@ -1,0 +1,10 @@
+name = "flatmap"
+defaultTargets = ["hashmapflat", "csvflat"]
+
+[[lean_exe]]
+name = "hashmapflat"
+root = "HashMapFlat"
+
+[[lean_exe]]
+name = "csvflat"
+root = "CsvFlat"

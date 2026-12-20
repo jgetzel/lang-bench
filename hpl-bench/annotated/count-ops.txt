@@ -1,0 +1,66 @@
+nbody n=2000 inc=0 dec=0 uniq=0 free=0
+parser n=200000 inc=0 dec=200000 uniq=200000 free=200000
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.gen.spec_2._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#6 unique 200000
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.gen.spec_2._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#7 dec 200000
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.gen.spec_2._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#7 free 200000
+sha256 n=131072 inc=0 dec=4098 uniq=0 free=4098
+  compress._hpl#28 dec 2050
+  compress._hpl#28 free 2050
+  sha256._hpl#15 dec 2048
+  sha256._hpl#15 free 2048
+matmul n=128 inc=0 dec=0 uniq=0 free=0
+hashmap n=20000 inc=27509 dec=52799 uniq=117231 free=5011
+  Std.DHashMap.Internal.AssocList.erase._at_.Std.DHashMap.Internal.Raw₀.erase._at_.main.spec_3.spec_7._redArg._hpl_r#0 unique 5013
+  Std.DHashMap.Internal.AssocList.erase._at_.Std.DHashMap.Internal.Raw₀.erase._at_.main.spec_3.spec_7._redArg._hpl_r#3 dec 5000
+  Std.DHashMap.Internal.AssocList.erase._at_.Std.DHashMap.Internal.Raw₀.erase._at_.main.spec_3.spec_7._redArg._hpl_r#3 free 5000
+  Std.DHashMap.Internal.AssocList.replace._at_.Std.DHashMap.Internal.Raw₀.insert._at_.main.spec_2.spec_5._redArg._hpl_r#0 unique 174
+  Std.DHashMap.Internal.Raw₀.insert._at_.main.spec_2._redArg._hpl_r#15 unique 142
+  Std.DHashMap.Internal.Raw₀.insert._at_.main.spec_2._redArg._hpl_r#17 unique 142
+  Std.DHashMap.Internal.Raw₀.insert._at_.main.spec_2._redArg._hpl_r#5 unique 19858
+  _private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.main.spec_5._hpl_r#1 dec 12009
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_4._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#10 dec 5000
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_4._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#11 unique 5000
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_4._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#15 unique 5000
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_4._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#16 inc 20000
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_4._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#18 dec 20000
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_4._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#20 inc 2509
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_4._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#21 dec 10750
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_4._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#22 dec 29
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_4._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#5 inc 5000
+  _private.Std.Data.DHashMap.Internal.Defs.0.Std.DHashMap.Internal.Raw₀.expand.go._at_.Std.DHashMap.Internal.Raw₀.expand._at_.Std.DHashMap.Internal.Raw₀.insert._at_.main.spec_2.spec_4.spec_5._redArg._hpl_r._hpl_fast#0 dec 11
+  _private.Std.Data.DHashMap.Internal.Defs.0.Std.DHashMap.Internal.Raw₀.expand.go._at_.Std.DHashMap.Internal.Raw₀.expand._at_.Std.DHashMap.Internal.Raw₀.insert._at_.main.spec_2.spec_4.spec_5._redArg._hpl_r._hpl_fast#0 free 11
+  _private.Std.Data.DHashMap.Internal.Defs.0.Std.DHashMap.Internal.Raw₀.expand.go._at_.Std.DHashMap.Internal.Raw₀.expand._at_.Std.DHashMap.Internal.Raw₀.insert._at_.main.spec_2.spec_4.spec_5._redArg._hpl_r._hpl_fast#1 unique 32752
+  _private.Std.Data.DHashMap.Internal.Defs.0.Std.DHashMap.Internal.Raw₀.expand.go._at_.Std.DHashMap.Internal.Raw₀.expand._at_.Std.DHashMap.Internal.Raw₀.insert._at_.main.spec_2.spec_4.spec_5._redArg._hpl_r._hpl_fast#3 unique 24575
+  _private.Std.Data.DHashMap.Internal.Defs.0.Std.DHashMap.Internal.Raw₀.expand.go._at_.Std.DHashMap.Internal.Raw₀.expand._at_.Std.DHashMap.Internal.Raw₀.insert._at_.main.spec_2.spec_4.spec_5._redArg._hpl_r._hpl_fast#6 unique 24575
+qsort n=20000 inc=13314 dec=13314 uniq=13314 free=0
+  qsort._hpl_r._hpl_fast#2 inc 13314
+  qsort._hpl_r._hpl_fast#4 dec 13314
+  qsort._hpl_r._hpl_fast#6 unique 13314
+binarytrees n=20 inc=0 dec=0 uniq=0 free=1118485
+  _private.Init.While.0.repeatM.erased._at_.main.spec_1._redArg._hpl_r._hpl_t._hpl_fast#10 free 1118480
+  _private.Init.While.0.repeatM.erased._at_.main.spec_1._redArg._hpl_r._hpl_t._hpl_fast#4 free 5
+spectral n=200 inc=0 dec=0 uniq=0 free=0
+persistent n=20000 inc=368642 dec=328663 uniq=276904 free=20020
+  Tree.insert#2 unique 276884
+  _private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.main.spec_2._hpl_r#11 inc 153248
+  _private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.main.spec_2._hpl_r#12 dec 163554
+  _private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.main.spec_2._hpl_r#13 inc 155375
+  _private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.main.spec_2._hpl_r#14 dec 165053
+  _private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.main.spec_2._hpl_r#3 dec 20
+  _private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.main.spec_2._hpl_r#3 free 20
+  _private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.main.spec_2._hpl_r#4 dec 20
+  _private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.main.spec_2._hpl_r#8 inc 20000
+  _private.Init.Data.Array.Basic.0.Array.forIn'Unsafe.loop._at_.main.spec_2._hpl_r#9 dec 16
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_1._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#10 inc 20
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_1._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#11 grow 4
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_1._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#11 unique 16
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_1._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#5 inc 19999
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_1._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#6 inc 20000
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.main.spec_1._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#7 free 20000
+tokenizer n=40000 inc=0 dec=0 uniq=40000 free=0
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.gen.spec_2._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#12 unique 13324
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.gen.spec_2._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#6 unique 13411
+  _private.Init.Data.Range.Basic.0.Std.Legacy.Range.forIn'.loop._at_.gen.spec_2._redArg._hpl_r._hpl_t._hpl_u._hpl_fast#8 unique 13265
+prefix n=200000 inc=0 dec=0 uniq=0 free=0
+pipeline n=20000 inc=0 dec=0 uniq=0 free=0
+zipdot n=20000 inc=0 dec=0 uniq=0 free=0

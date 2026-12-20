@@ -1,0 +1,4 @@
+scripts_runLinter	--no-build Batteries.Data.RBMap Batteries.Data.BinaryHeap Batteries.Data.String.Basic
+scripts_runLinter	--no-build Batteries.Data.List.Basic Batteries.Data.Array.Basic Batteries.Data.HashMap.Basic
+scripts_runLinter	--no-build @MODULES:Batteries.Data.List@
+scripts_runLinter	--no-build @MODULES:Batteries.Data.Nat@

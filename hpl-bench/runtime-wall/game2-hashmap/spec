@@ -1,0 +1,4 @@
+group=game2
+args="20000 400 hashmap"
+start="1 1 hashmap"
+sha256=729fd7611e83bfdc18cd5826b1d2911be212532cd1bdab84cf8cd01dda57723c

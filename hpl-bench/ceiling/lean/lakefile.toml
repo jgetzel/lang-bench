@@ -1,0 +1,29 @@
+name = "ceiling"
+defaultTargets = ["nbody", "parser", "sha256", "hashmap", "matmul", "hashmap_flat"]
+
+[[lean_exe]]
+name = "nbody"
+root = "NBody"
+
+[[lean_exe]]
+name = "parser"
+root = "Parser"
+
+[[lean_exe]]
+name = "sha256"
+root = "Sha256"
+
+[[lean_exe]]
+name = "hashmap"
+root = "HashMapBench"
+
+[[lean_exe]]
+name = "matmul"
+root = "Matmul"
+
+[[lean_lib]]
+name = "Acc"
+
+[[lean_exe]]
+name = "hashmap_flat"
+root = "HashMapFlat"

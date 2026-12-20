@@ -1,0 +1,4 @@
+group=ordinary
+args=bench.b
+start=/dev/null
+sha256=f48f82b60881aded4355297a8e08d76d783ac0bd15b787e0956a91339332f1ef

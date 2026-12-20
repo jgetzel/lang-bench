@@ -1,0 +1,6 @@
+MainGraph	!@EXE@ --to Cli.Basic --include-deps out.dot > g.out 2>&1; cat g.out out.dot
+MainGraph	!@EXE@ --to Cli.Extensions --from Cli.Basic --include-direct --show-transitive out.dot > g.out 2>&1; cat g.out out.dot
+MainGraph	--help
+MainGraph	--to Cli.NoSuchModule
+MainUnusedTransitiveImports	Cli Cli.Basic Cli.Extensions
+MainUnusedTransitiveImports

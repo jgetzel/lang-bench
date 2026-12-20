@@ -1,0 +1,4 @@
+group=game2
+args="20000 400 interp"
+start="1 1 interp"
+sha256=c706ed4c9673abb79f40508935dfcaa0767149d6a3896b13756b3a35f3ba7d50

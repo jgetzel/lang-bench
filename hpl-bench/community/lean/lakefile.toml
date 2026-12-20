@@ -1,0 +1,27 @@
+name = "community"
+defaultTargets = ["cjson", "batdata", "parsercsv"]
+[[lean_lib]]
+name = "Vendored"
+srcDir = "../src"
+roots = ["CommJson", "Batteries", "Parser"]
+globs = ["CommJson.+", "Batteries.+", "Parser.+"]
+[[lean_exe]]
+name = "cjson"
+root = "JsonDriver"
+srcDir = "../src"
+[[lean_exe]]
+name = "batdata"
+root = "BatDriver"
+srcDir = "../src"
+[[lean_exe]]
+name = "parsercsv"
+root = "ParserDriver"
+srcDir = "../src"
+[[lean_exe]]
+name = "parsercsvceil"
+root = "ParserDriverCeil"
+srcDir = "../src"
+[[lean_exe]]
+name = "parsercsvdirect"
+root = "ParserDriverDirect"
+srcDir = "../src"

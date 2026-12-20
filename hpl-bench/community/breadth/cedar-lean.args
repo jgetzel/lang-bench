@@ -1,0 +1,9 @@
+UnitTest_Main	
+SymTest_Main	
+Cli_Main	!@EXE@ authorize @PKG@/UnitTest/CedarProto-test-data/request.protodata 2>&1 | sed 's/"duration": [0-9]*/"duration": N/'
+Cli_Main	!@EXE@ validate @PKG@/UnitTest/CedarProto-test-data/policyset.protodata 2>&1 | sed 's/"duration": [0-9]*/"duration": N/'
+Cli_Main	!@EXE@ evaluate @PKG@/UnitTest/CedarProto-test-data/request.protodata 2>&1 | sed 's/"duration": [0-9]*/"duration": N/'
+Cli_Main	!@EXE@ validateRequest @PKG@/UnitTest/CedarProto-test-data/request.protodata 2>&1 | sed 's/"duration": [0-9]*/"duration": N/'
+Cli_Main	!@EXE@ validateEntities @PKG@/UnitTest/CedarProto-test-data/entities.protodata 2>&1 | sed 's/"duration": [0-9]*/"duration": N/'
+Cli_Main	bogus x
+Cli_Main	

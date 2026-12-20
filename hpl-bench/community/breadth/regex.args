@@ -1,0 +1,14 @@
+Main	--help
+Main	captures -a (a+)(b*)c xaabbcaac
+Main	ast [a-z]+[0-9]{2,3}
+Main	hir (foo|bar)+x
+Main	compile (foo|bar)+
+Main	captures (?i)h(e+)llo HeEEllo
+Main	captures -n (x*)y zzxxy
+Benchmark	pattern 12
+Benchmark	pattern 14 20
+Benchmark	visit 100 1000
+Benchmark	stack 5000
+test_Test	
+test_Test	--toml @PKG@/testdata/rust/anchored.toml
+test_Test	--pcre @PKG@/testdata/pcre/testresult1.json

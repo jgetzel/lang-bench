@@ -1,0 +1,5 @@
+CliTest_Example	--help
+CliTest_Example	--verbose -i -p 3 --module Init.Data.Array --set-paths a,b in out1 out2
+CliTest_Example	installCmd
+CliTest_Example	-x
+CliTest_Example	--version

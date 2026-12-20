@@ -1,0 +1,7 @@
+date	program	group	language	build	args	ok	wall_ms	wall_min_ms	cpu_ms	instructions_u	peak_rss_kb	bin_bytes	startup_ms	allocs	alloc_bytes	sloc	cycles_u	ipc	l1d_miss	l2_miss	mem_fills	branch_miss	l1d_mpki	l2_mpki	mem_mpki	branch_mpki	hw_pct	load	note
+2026-11-13	nbody	kernel	hpl	hpl	20000000	ok	1033.76	1033.76	1027.96	12543594406	9068	4196136	2.59	10341	NA	83	4861915093	2.58	735850	133137	7300	124925	0.059	0.011	0.001	0.010	100	10.18	refused=0
+2026-11-13	nbody	kernel	hpl	hpl-fn	20000000	ok	18073.30	18073.30	15923.43	129953762088	9024	4191336	12.64	900010359	NA	70	66133633793	1.97	237530651	3256764	128401	14247819	1.828	0.025	0.001	0.110	100	12.22	refused=0
+2026-11-13	nbody	kernel	hpl	hpl-fn-ann	20000000	FAIL	NA	NA	NA	NA	NA	NA	NA	NA	NA	71	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	build: hpl: nbody/lean-fn-ann/Main.lean:68: error[unboxed.convert] List.foldl._at_.energy.spec_0._hpl:x_38: `Vec` is @[unboxed]: unbox Body (x_3, a field o
+2026-11-13	nbody	kernel	lean	lean	20000000	ok	7472.66	7472.66	7430.97	111207297236	8848	4187704	2.47	620010383	NA	83	31306272597	3.55	12382689	661130	59669	10260031	0.111	0.006	0.001	0.092	100	11.58	
+2026-11-13	nbody	kernel	lean	lean-fn	20000000	ok	7587.57	7587.57	7560.94	94439865547	8916	4183976	2.35	500010402	NA	70	33140599947	2.85	3384948	182845	6434	3867029	0.036	0.002	0.000	0.041	100	9.61	
+2026-11-13	nbody	kernel	lean	lean-fn-ann	20000000	FAIL	NA	NA	NA	NA	NA	NA	NA	NA	NA	71	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	NA	build: lean: Main.lean:6:2: error: Unknown attribute `[unboxed]`

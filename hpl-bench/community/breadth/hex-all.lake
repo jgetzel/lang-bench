@@ -1,0 +1,13 @@
+-- bench/community/breadth/hex-all.lake: Hex's C objects (the same files and flags as Hex's own lakefiles), linked into every executable
+def hexFfiSrcs : Array String := #["@LIBS@/hex-arith/HexArith/ffi/wide_arith.c", "@LIBS@/hex-arith/HexArith/ffi/extended_gcd.c",
+  "@LIBS@/hex-mod-arith/HexModArith/ffi/zmod64_mul.c", "@LIBS@/hex-gf2/HexGF2/ffi/clmul.c",
+  "@LIBS@/hex-lll/HexLLL/ffi/lean_hexlll_provider.c"]
+extern_lib hexffi (pkg) := do
+  let mut os := #[]
+  for s in hexFfiSrcs do
+    let src : FilePath := s
+    let oFile := pkg.buildDir / "hexffi" / (src.fileStem.getD "x" ++ ".o")
+    let srcTarget ← inputTextFile src
+    os := os.push (← buildFileAfterDep oFile srcTarget fun srcFile => do
+      compileO oFile srcFile #["-I", (← getLeanIncludeDir).toString, "-fPIC", "-O3", "-DLEAN_EXPORTING"])
+  buildStaticLib (pkg.staticLibDir / nameToStaticLib "hexffi") os

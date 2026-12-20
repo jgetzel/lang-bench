@@ -1,0 +1,5 @@
+rollback	4000 3000	loop,fn	run
+backtrack	4	loop,fn	run
+scopes	1000 300	hash,chain	chain
+unionfind	18 786432	idx,ptr	idx,ptr
+scenegraph	8 200	arena,tree	arena,ptr

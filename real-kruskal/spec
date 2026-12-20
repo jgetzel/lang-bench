@@ -1,0 +1,5 @@
+# real-kruskal: one of the eight bench/real programs of high-perf-lean (research/27); prints hash and edges used
+group=real
+args=300000
+start=10
+sha256=a3291e697868576debc029a69d74fa7921819cb4572017d80be72b80192dc8f5

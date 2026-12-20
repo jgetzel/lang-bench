@@ -1,0 +1,5 @@
+Main	!cp @BREADTH@/data/example.mlir in.mlir; @EXE@ parse in.mlir; echo rc=$?; cat in.mlir.ast in.mlir.report
+Main	!cp @BREADTH@/data/example.mlir in.mlir; @EXE@ ops in.mlir; echo rc=$?
+Main	!cp @BREADTH@/data/example.mlir in.mlir; @EXE@ graph in.mlir; echo rc=$?
+Main	!cp @BREADTH@/data/bad.mlir bad.mlir; @EXE@ parse bad.mlir; echo rc=$?
+Main	--help

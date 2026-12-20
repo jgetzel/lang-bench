@@ -1,0 +1,5 @@
+# game2-base: game2 (../game2/spec.md) with the feature "base": the game with nothing added, through the same World and system list (its output is game/'s). args: K balls, N steps, feature.
+group=game2
+args="20000 1000 base"
+start="1 1 base"
+sha256=218670c5acaf9afb7817b444e3f82e78bf37afed14dff6e823576936727c82e2

@@ -1,0 +1,4 @@
+group=game2
+args="20000 400 churn"
+start="1 1 churn"
+sha256=c370d5b911a907941f85f9c6c0d7eef63371c730fe4684737ab106020afbd2d4

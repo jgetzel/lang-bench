@@ -1,0 +1,5 @@
+# spectral-norm: 10 power iterations on the N x N matrix A(i,j) = 1/((i+j)(i+j+1)/2+i+1). Output: the norm, "%.9f".
+group=kernel
+args=2000
+start=1
+sha256=a1c719a1eb113f34314469d275635aa2dbdc6aa02020cd8a6aa4503813e8528f

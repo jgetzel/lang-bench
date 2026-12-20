@@ -1,0 +1,5 @@
+# game2-churn: game2 (../game2/spec.md) with the feature "churn": a second population of K entities: one in 16 dies each step and as many are created (arrays compacted and appended); checksum: dead count plus the x bits of the created. args: K balls, N steps, feature.
+group=game2
+args="20000 400 churn"
+start="1 1 churn"
+sha256=c370d5b911a907941f85f9c6c0d7eef63371c730fe4684737ab106020afbd2d4

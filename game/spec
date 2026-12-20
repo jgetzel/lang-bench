@@ -1,0 +1,7 @@
+# game: an entity simulation ("bunnymark" without drawing). args: K balls, N steps of 1/120 s. Each step moves every ball
+# (gravity, walls, bounce with a random kick, respawn), updates and sums a heat per ball, and hashes all positions.
+# Output: the position hash and the bits of the last heat sum.
+group=game
+args="20000 1000"
+start="1 1"
+sha256=218670c5acaf9afb7817b444e3f82e78bf37afed14dff6e823576936727c82e2

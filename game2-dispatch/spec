@@ -1,0 +1,5 @@
+# game2-dispatch: game2 (../game2/spec.md) with the feature "dispatch": 4K bots, each with one of four behaviours (closures capturing a constant given on the command line); the system list is given as names on the command line. args: K balls, N steps, feature, systems, constant.
+group=game2
+args="20000 400 dispatch stress,warm,stats,render,behave 4"
+start="1 1 dispatch stress,warm,stats,render,behave 4"
+sha256=0d6dc8e68f9765f52db2e7de7675e13530214b25cf5b8d4bf5ebe5974f7a5a3a

@@ -1,0 +1,5 @@
+# real-csv: one of the eight bench/real programs of high-perf-lean (research/27); prints hash, rows, report lines
+group=real
+args=500000
+start=10
+sha256=f1acbe32a05e09a07c3d2e7b3584581a6eae4c553e57f725ae6b78684ba660c3

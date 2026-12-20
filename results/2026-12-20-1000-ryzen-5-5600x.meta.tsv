@@ -1,0 +1,14 @@
+date	2026-12-20T10:01:06-08:00
+host	ryzen-5-5600x
+cpu	AMD Ryzen 5 5600X 6-Core Processor
+runs	7 timed runs after one verifying run, all rows of a program interleaved, order rotated each round; median and min wall, median cpu (user+sys)
+pinned	no
+version_lean	Lean (version 4.37.0-rc2, x86_64-unknown-linux-gnu, commit 97c12b4b3a30da846df0acb6ea9bedffa21428ea, Release)
+version_rustc	rustc 1.99.0 (b940084d7 2026-09-28) (built from a source tarball)
+version_clang	clang version 21.1.8
+version_hpl	initial public release (internal commit ede8cc544)
+flags_rust	rustc --edition 2021 -C opt-level=3
+flags_lean	lean -c; leanc -O3 -DNDEBUG (LEAN_CC=tools/clang-cc, Lean's bundled clang), annot_stub linked
+flags_hpl	hpl --runtime hpl; leanc -O3 -DNDEBUG -c and link with hpl's release toolchain (lake query hplcc); hpl-typed adds -Z typed
+load_start	3.60 7.80 5.37
+load_end	1.18 1.21 2.04

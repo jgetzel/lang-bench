@@ -1,0 +1,5 @@
+# mandelbrot: the N x N bitmap, 50 iterations per point, written as PBM (P4) to stdout.
+group=kernel
+args=2000
+start=1
+sha256=42444f9a249913b9fa01fde926562f8c2d9ea862d1ff7a219056e9a7dcf5d404

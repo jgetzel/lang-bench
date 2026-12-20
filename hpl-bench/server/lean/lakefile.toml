@@ -1,0 +1,6 @@
+name = "server"
+defaultTargets = ["server"]
+
+[[lean_exe]]
+name = "server"
+root = "Server"

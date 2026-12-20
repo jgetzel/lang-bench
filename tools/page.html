@@ -1,0 +1,701 @@
+<title>hpl Cross-Language Benchmarks</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout: one 1120px reading column on log-paper; the hero pairs the headline figure with a log ruler, every section below is one full-width figure */
+:root {
+  --bg: #f4f5f8; --surface: #ffffff; --ink: #151821; --ink-2: #4c5363; --ink-3: #7f8696; --rule: #dde0e7; --grid: #e9ebf0;
+  --accent: #c0249a; --accent-soft: #fbe7f4; --fast: #2c7be0; --slow: #d9572f;
+  --f4: #17589f; --f3: #4f98e8; --f2: #9cc6f5; --f1: #d6e8fb; --n: #e8eaee; --s1: #fbe2d7; --s2: #f5b496; --s3: #e97d55; --s4: #c2441f;
+  --on-f4: #ffffff; --on-f3: #0b1524; --on-f2: #0b1524; --on-f1: #0b1524; --on-n: #151821; --on-s1: #2a1109; --on-s2: #2a1109; --on-s3: #2a1109; --on-s4: #ffffff;
+  --gap-ink: #9aa0ad; --fail: #b3261e;
+  --font-display: "Bricolage Grotesque", "IBM Plex Sans", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0c0e12; --surface: #14171d; --ink: #e8eaf0; --ink-2: #abb1be; --ink-3: #737b89; --rule: #282c35; --grid: #1e2229;
+  --accent: #e04db0; --accent-soft: #351428; --fast: #4a95ee; --slow: #ee7247;
+  --f4: #5aa0f2; --f3: #2b67ad; --f2: #1f4675; --f1: #19283d; --n: #22262e; --s1: #36201a; --s2: #6a2f1e; --s3: #a6462a; --s4: #ec744c;
+  --on-f4: #07101c; --on-f3: #f2f6fc; --on-f2: #e6edf8; --on-f1: #d9e2ef; --on-n: #e8eaf0; --on-s1: #f3e2dc; --on-s2: #fbe9e2; --on-s3: #fff3ee; --on-s4: #1c0a04;
+  --gap-ink: #5f6673; --fail: #ff8a80; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0c0e12; --surface: #14171d; --ink: #e8eaf0; --ink-2: #abb1be; --ink-3: #737b89; --rule: #282c35; --grid: #1e2229;
+  --accent: #e04db0; --accent-soft: #351428; --fast: #4a95ee; --slow: #ee7247;
+  --f4: #5aa0f2; --f3: #2b67ad; --f2: #1f4675; --f1: #19283d; --n: #22262e; --s1: #36201a; --s2: #6a2f1e; --s3: #a6462a; --s4: #ec744c;
+  --on-f4: #07101c; --on-f3: #f2f6fc; --on-f2: #e6edf8; --on-f1: #d9e2ef; --on-n: #e8eaf0; --on-s1: #f3e2dc; --on-s2: #fbe9e2; --on-s3: #fff3ee; --on-s4: #1c0a04;
+  --gap-ink: #5f6673; --fail: #ff8a80; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15.5px; line-height: 1.55; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { display: grid; gap: 72px; padding-block: 40px 64px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.015em; }
+h1 { font-size: clamp(2.1rem, 4.6vw, 3.5rem); line-height: 1.04; font-weight: 750; max-width: 18ch; }
+h2 { font-size: clamp(1.45rem, 2.6vw, 1.95rem); line-height: 1.15; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 650; letter-spacing: 0; }
+p { margin: 0; max-width: 68ch; }
+.eyebrow { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.eyebrow .sha { color: var(--ink); background: var(--accent-soft); padding: 1px 7px; border-radius: 4px; letter-spacing: 0.02em; text-transform: none; }
+.lede { font-size: 1.08rem; color: var(--ink-2); }
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--ink-3); }
+header.top { display: grid; gap: 18px; position: relative; }
+.logpaper { position: absolute; inset: -40px 0 auto 0; height: 220px; z-index: -1; pointer-events: none; opacity: 0.9; }
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px; align-items: start; }
+@media (max-width: 860px) { .hero { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
+.figure-block { display: grid; gap: 10px; align-content: start; }
+.hero-figure { font-family: var(--font-display); font-weight: 780; font-size: clamp(4.4rem, 12vw, 8.2rem); line-height: 0.9; letter-spacing: -0.045em; display: flex; align-items: baseline; gap: 4px; }
+.hero-figure .x { color: var(--accent); font-weight: 600; font-size: 0.62em; letter-spacing: 0; }
+.hero-cap { font-size: 1.02rem; color: var(--ink-2); max-width: 34ch; }
+.hero-cap strong { color: var(--ink); font-weight: 600; }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: 10px; padding: 18px 18px 12px; min-width: 0; }
+.panel-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; align-items: baseline; margin-bottom: 6px; }
+.panel-title .t { font-weight: 600; font-size: 0.95rem; }
+.panel-title .s { font-size: 0.82rem; color: var(--ink-3); }
+.chart { width: 100%; min-width: 0; }
+.chart svg { display: block; max-width: 100%; overflow: visible; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.tile { padding: 18px 18px 18px 0; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.tile + .tile { padding-left: 18px; border-left: 1px solid var(--rule); }
+@media (max-width: 920px) { .tile + .tile { border-left: 0; padding-left: 0; } .tile { border-bottom: 1px solid var(--rule); } .tiles { border-bottom: 0; } }
+.tile .k { font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
+.tile .v { font-family: var(--font-display); font-size: 2.1rem; font-weight: 720; line-height: 1.05; letter-spacing: -0.02em; }
+.tile .v small { font-size: 0.55em; font-weight: 600; color: var(--ink-2); letter-spacing: 0; margin-left: 4px; }
+.tile .d { font-size: 0.86rem; color: var(--ink-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.chip { display: inline-flex; align-items: baseline; gap: 8px; padding: 5px 10px 5px 9px; border-radius: 6px; font-size: 0.82rem; cursor: default; }
+.chip b { font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip:focus-visible, td[tabindex]:focus-visible, .hit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+section.sec { display: grid; gap: 18px; min-width: 0; }
+.sec-head { display: grid; gap: 10px; }
+.sec-head p { color: var(--ink-2); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+.seg { display: inline-flex; background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { padding: 6px 12px; border-radius: 6px; font-size: 0.86rem; cursor: pointer; color: var(--ink-2); user-select: none; }
+.seg input:checked + label { background: var(--ink); color: var(--bg); }
+.seg input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 1px; }
+.seg label:hover { color: var(--ink); }
+.seg input:checked + label:hover { color: var(--bg); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 0.8rem; color: var(--ink-2); }
+.scale { display: inline-flex; gap: 2px; align-items: stretch; }
+.scale span { min-width: 30px; height: 18px; border-radius: 3px; }
+.scale-labels { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-3); }
+.key { display: inline-flex; gap: 7px; align-items: center; }
+.sw { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+.ring { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink-2); background: var(--surface); display: inline-block; }
+.dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; background: var(--accent); }
+.vline { width: 2px; height: 14px; background: var(--ink); display: inline-block; }
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+table.mx { border-collapse: separate; border-spacing: 2px; width: 100%; font-size: 13px; min-width: 720px; }
+table.mx th, table.mx td { padding: 0; }
+table.mx thead th { font-weight: 600; text-align: center; padding: 10px 6px 8px; vertical-align: bottom; position: relative; }
+table.mx thead th .ln { display: block; font-size: 0.95rem; }
+table.mx thead th .lb { display: block; font-weight: 400; font-size: 0.72rem; color: var(--ink-3); white-space: nowrap; }
+table.mx thead th.hpl::before { content: ""; position: absolute; left: 4px; right: 4px; top: 0; height: 3px; border-radius: 0 0 3px 3px; background: var(--accent); }
+table.mx thead th.prog { text-align: left; padding-left: 12px; }
+table.mx th.rowh { text-align: left; font-weight: 400; padding: 4px 12px 4px 10px; position: sticky; left: 0; background: var(--surface); z-index: 1; min-width: 190px; }
+table.mx th.rowh .pn { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; display: block; white-space: nowrap; }
+table.mx th.rowh .pd { font-size: 11.5px; color: var(--ink-3); display: block; line-height: 1.3; }
+table.mx tr.grp th { text-align: left; padding: 18px 12px 6px 10px; font-weight: 600; position: sticky; left: 0; }
+table.mx tr.grp th .gd { font-weight: 400; color: var(--ink-3); font-size: 12px; margin-left: 8px; }
+table.mx td.c { text-align: center; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 12.5px; height: 36px; min-width: 74px; border-radius: 4px; white-space: nowrap; cursor: default; }
+table.mx td.base { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink-3); font-weight: 500; }
+table.mx td.plain { color: var(--ink-2); background: var(--n); }
+table.mx td.gap { color: var(--gap-ink); font-family: var(--font-body); font-size: 11.5px; background: repeating-linear-gradient(135deg, transparent 0 5px, var(--grid) 5px 6px); }
+table.mx td.none { color: var(--gap-ink); }
+table.mx td.fail { color: var(--fail); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--fail); }
+table.mx td.hplc { box-shadow: inset 0 0 0 2px var(--accent); font-weight: 600; }
+table.mx td.rr { position: relative; }
+table.mx td .rn { position: absolute; top: 3px; right: 4px; font-size: 9px; line-height: 1; font-weight: 500; opacity: 0.8; }
+.rrkey { font-family: var(--font-mono); font-size: 10px; line-height: 1; padding: 2px 4px; border-radius: 3px; border: 1px solid var(--rule); color: var(--ink-2); background: var(--surface); }
+.runs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.run { padding: 16px 18px 16px 0; display: grid; gap: 6px; align-content: start; min-width: 0; font-size: 0.88rem; color: var(--ink-2); }
+.run + .run { border-left: 1px solid var(--rule); padding-left: 18px; }
+@media (max-width: 820px) { .run + .run { border-left: 0; padding-left: 0; } .run { border-bottom: 1px solid var(--rule); } .runs { border-bottom: 0; } }
+.run .rh { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.run .rh b { font-family: var(--font-display); font-size: 1.2rem; font-weight: 700; color: var(--ink); }
+.run .rh span { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-3); }
+.run .rl { color: var(--ink); }
+table.plain td.used { font-weight: 600; color: var(--ink); }
+table.plain td.unused { color: var(--ink-3); }
+table.mx tr.gm th.rowh .pn { font-family: var(--font-body); font-weight: 600; font-size: 12.5px; }
+table.mx tr.gm td.c { font-weight: 600; height: 32px; }
+table.mx tr.gm td.c sup { font-weight: 400; font-size: 9.5px; margin-left: 2px; }
+.f4 { background: var(--f4); color: var(--on-f4); } .f3 { background: var(--f3); color: var(--on-f3); } .f2 { background: var(--f2); color: var(--on-f2); } .f1 { background: var(--f1); color: var(--on-f1); }
+.n { background: var(--n); color: var(--on-n); }
+.s1 { background: var(--s1); color: var(--on-s1); } .s2 { background: var(--s2); color: var(--on-s2); } .s3 { background: var(--s3); color: var(--on-s3); } .s4 { background: var(--s4); color: var(--on-s4); }
+svg text { font-family: var(--font-body); fill: var(--ink); }
+svg .tick { font-family: var(--font-mono); font-size: 10.5px; fill: var(--ink-3); }
+svg .lab { font-size: 13.5px; font-weight: 600; }
+svg .sub { font-size: 11px; fill: var(--ink-3); }
+svg .pn { font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+svg .tag { font-size: 10.5px; fill: var(--ink-3); }
+svg .val { font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+svg .val.b { font-weight: 600; }
+svg .val.m { fill: var(--ink-3); }
+svg .colh { font-size: 10.5px; fill: var(--ink-3); letter-spacing: 0.04em; text-transform: uppercase; }
+svg .hit { fill: transparent; cursor: default; }
+svg .hit:hover { fill: var(--grid); fill-opacity: 0.55; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.note { font-size: 0.86rem; color: var(--ink-2); max-width: 75ch; }
+details.tv { font-size: 0.86rem; }
+details.tv summary { cursor: pointer; color: var(--ink-2); padding: 6px 0; width: fit-content; }
+details.tv summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+details.tv .tablewrap { margin-top: 8px; }
+table.plain { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 520px; }
+table.plain th, table.plain td { padding: 6px 12px; text-align: right; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+table.plain th:first-child, table.plain td:first-child { text-align: left; }
+table.plain thead th { color: var(--ink-3); font-weight: 500; font-size: 11.5px; }
+table.plain td { font-family: var(--font-mono); }
+table.plain td:first-child { font-weight: 500; }
+.method { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px 40px; }
+dl.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; margin: 0; font-size: 0.92rem; }
+dl.facts dt { color: var(--ink-3); }
+dl.facts dd { margin: 0; min-width: 0; }
+ol.rules { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; font-size: 0.92rem; color: var(--ink-2); }
+ol.rules li::marker { font-family: var(--font-mono); color: var(--ink-3); font-size: 0.85em; }
+.vers { display: flex; flex-wrap: wrap; gap: 6px; }
+.vers span { font-size: 0.8rem; border: 1px solid var(--rule); border-radius: 5px; padding: 2px 8px; background: var(--surface); }
+.vers span b { font-family: var(--font-mono); font-weight: 500; margin-left: 6px; }
+.flagsl { display: grid; gap: 6px; font-size: 0.82rem; margin-top: 8px; }
+.flagsl div { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; }
+.flagsl code { font-family: var(--font-mono); font-size: 0.78rem; color: var(--ink-2); overflow-wrap: anywhere; }
+footer { color: var(--ink-3); font-size: 0.82rem; border-top: 1px solid var(--rule); padding-top: 18px; }
+#tip { position: fixed; z-index: 50; pointer-events: none; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); border-radius: 8px; padding: 9px 12px; box-shadow: 0 8px 28px rgba(10, 12, 20, 0.16); max-width: 300px; font-size: 12.5px; line-height: 1.45; display: grid; gap: 2px; }
+#tip .tv { font-family: var(--font-mono); font-weight: 600; font-size: 14px; }
+#tip .tl { color: var(--ink-2); }
+#tip .tx { color: var(--ink-3); font-size: 11.5px; }
+#tip .tw { color: var(--fail); font-size: 11.5px; }
+#tip .tr { display: flex; gap: 8px; align-items: center; }
+#tip .tr i { width: 12px; height: 2px; display: inline-block; flex: none; }
+@media (max-width: 560px) { .page { gap: 56px; padding-block: 28px 48px; } .panel { padding: 14px 12px 8px; } body { font-size: 15px; } .seg label { padding: 5px 8px; font-size: 0.8rem; } table.mx th.rowh { min-width: 132px; } table.mx td.c { min-width: 64px; } }
+@media (prefers-reduced-motion: no-preference) { .chart svg .grow { transform-box: fill-box; animation: grow 700ms cubic-bezier(.2,.7,.2,1) both; } @keyframes grow { from { opacity: .35; } to { opacity: 1; } } }
+</style>
+
+<div class="wrap">
+<main class="page">
+  <header class="top">
+    <svg class="logpaper" id="logpaper" aria-hidden="true"></svg>
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="h1"></h1>
+    <p class="lede" id="lede"></p>
+  </header>
+
+  <section class="sec">
+    <div class="hero">
+      <div class="figure-block">
+        <div class="hero-figure" id="herofig"></div>
+        <p class="hero-cap" id="herocap"></p>
+        <div class="chips" id="chips" aria-label="hpl by group"></div>
+        <p class="note" id="chipsnote"></p>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><span class="t" id="rulert"></span><span class="s">lower is faster · log scale</span></div>
+        <div class="chart" id="ruler"></div>
+      </div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="sec" id="programs">
+    <div class="sec-head">
+      <h2>Program by program</h2>
+      <p id="progp"></p>
+    </div>
+    <div class="legend" id="barlegend"></div>
+    <div class="panel"><div class="chart" id="bars"></div></div>
+    <details class="tv"><summary>Show these numbers as a table</summary><div class="tablewrap" id="barstable"></div></details>
+  </section>
+
+  <section class="sec" id="matrix">
+    <div class="sec-head">
+      <h2>Every program, every language</h2>
+      <p id="mxp"></p>
+    </div>
+    <div class="controls">
+      <div class="seg" role="radiogroup" aria-label="Measure" id="segm"></div>
+      <div class="seg" role="radiogroup" aria-label="Cell text" id="segv"></div>
+    </div>
+    <div class="legend" id="mxlegend"></div>
+    <div class="tablewrap"><table class="mx" id="mx"></table></div>
+    <p class="note" id="mxnote"></p>
+  </section>
+
+  <section class="sec" id="real">
+    <div class="sec-head">
+      <h2 id="realh"></h2>
+      <p id="realp"></p>
+    </div>
+    <div class="panel"><div class="chart" id="realbars"></div></div>
+    <details class="tv"><summary>Show these numbers as a table</summary><div class="tablewrap" id="realtable"></div></details>
+  </section>
+
+  <section class="sec" id="beyond">
+    <div class="sec-head">
+      <h2>Beyond wall time</h2>
+      <p id="beyondp"></p>
+    </div>
+    <div class="grid-2" id="beyondcharts"></div>
+  </section>
+
+  <section class="sec" id="method">
+    <div class="sec-head"><h2>How it was measured</h2></div>
+    <div class="method">
+      <div style="display:grid;gap:16px;align-content:start;min-width:0">
+        <dl class="facts" id="facts"></dl>
+        <div><h3 style="margin-bottom:8px">Toolchains</h3><div class="vers" id="vers"></div>
+        <details class="tv" style="margin-top:6px"><summary>Compiler flags</summary><div class="flagsl" id="flags"></div></details></div>
+      </div>
+      <div style="display:grid;gap:10px;align-content:start;min-width:0"><h3>Fairness rules</h3><ol class="rules" id="rules"></ol></div>
+    </div>
+    <div id="runsblock" style="display:grid;gap:12px;min-width:0"></div>
+  </section>
+
+  <footer id="foot"></footer>
+</main>
+</div>
+<div id="tip" role="tooltip" hidden></div>
+
+<script>const DATA = /*DATA*/null;</script>
+<script>
+(function () {
+'use strict';
+var D = DATA, SVGNS = 'http://www.w3.org/2000/svg';
+var LANG = {}; D.langs.forEach(function (l) { LANG[l.key] = l; });
+var BASE = D.base, RB = D.realBase, I = D.info;
+var MEAS = {}; D.measures.forEach(function (m) { MEAS[m.key] = m; });
+var GROUP = {}; D.groups.forEach(function (g) { GROUP[g.key] = g; });
+function $(id) { return document.getElementById(id); }
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function sv(tag, attrs, text) { var e = document.createElementNS(SVGNS, tag); for (var k in attrs) if (attrs[k] != null) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; }
+function fr(r) { if (r == null || !isFinite(r)) return '–'; return (r < 10 ? r.toFixed(2) : r < 100 ? r.toFixed(1) : r.toFixed(0)) + '×'; }
+function fv(v, unit) {
+  if (v == null) return '–';
+  if (unit === 'ms') return v < 100 ? v.toFixed(1) + ' ms' : v < 1000 ? Math.round(v) + ' ms' : (v / 1000).toFixed(v < 10000 ? 2 : 1) + ' s';
+  if (unit === 'count') return v >= 1e9 ? (v / 1e9).toFixed(v >= 1e11 ? 0 : v >= 1e10 ? 1 : 2) + ' G' : (v / 1e6).toFixed(1) + ' M';
+  if (unit === 'kb') return v >= 1024 ? (v / 1024).toFixed(v >= 102400 ? 0 : 1) + ' MB' : Math.round(v) + ' KB';
+  if (unit === 'bytes') return v >= 1048576 ? (v / 1048576).toFixed(1) + ' MB' : (v / 1024).toFixed(v >= 102400 ? 0 : 1) + ' KB';
+  return String(v);
+}
+function lname(k) { return LANG[k] ? LANG[k].name : k; }
+function lsub(k, m) { return LANG[k] ? (LANG[k].sub[m] || '') : ''; }
+function listJoin(xs) { return xs.length < 2 ? xs.join('') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1]; }
+var NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+function nw(n) { return n < NUMW.length ? NUMW[n] : String(n); }
+var BINS = [1 / 6, 1 / 2.5, 1 / 1.5, 1 / 1.1, 1.1, 1.5, 2.5, 6], BN = ['f4', 'f3', 'f2', 'f1', 'n', 's1', 's2', 's3', 's4'];
+function bin(r) { for (var i = 0; i < BINS.length; i++) if (r < BINS[i]) return BN[i]; return 's4'; }
+function domain(vals) { var lo = 1, hi = 1; vals.forEach(function (v) { if (v > 0 && isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } });
+  return [lo / 1.18, hi * 1.18]; }
+function tl(t) { if (t >= 1) return t + '×'; var m = { 0.5: '½×', 0.25: '¼×', 0.125: '⅛×' }; return m[t] || ('1/' + Math.round(1 / t) + '×'); }
+function scale(lo, hi, x0, x1) { var a = Math.log2(lo), b = Math.log2(hi); return function (v) { return x0 + (Math.log2(v) - a) / (b - a) * (x1 - x0); }; }
+var BUILD_NAMES = { 'hpl-fn': 'functional style', 'lean-fn': 'functional style', 'hpl-hand': 'hand-shaped style', 'lean-hand': 'hand-shaped style', 'hpl-arr': 'with #[x, y, z] arrays', 'lean-arr': 'with #[x, y, z] arrays' };
+var dateStr = (function () { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(I.date || ''); if (!m) return I.date || ''; var mon = ['January','February','March','April','May','June','July','August','September','October','November','December'][+m[2] - 1]; return (+m[3]) + ' ' + mon + ' ' + m[1]; })();
+
+var tip = $('tip');
+function showTip(lines, x, y) {
+  tip.textContent = '';
+  lines.forEach(function (ln) {
+    if (ln.row) { var d = el('div', 'tr'); var i = el('i'); i.style.background = ln.color; d.appendChild(i); var b = el('b', null, ln.v); b.style.fontFamily = 'var(--font-mono)'; d.appendChild(b); d.appendChild(el('span', 'tl', ln.t)); tip.appendChild(d); }
+    else tip.appendChild(el('div', ln.c, ln.t));
+  });
+  tip.hidden = false; place(x, y);
+}
+function place(x, y) { var r = tip.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight; var left = x + 16, top = y + 16;
+  if (left + r.width > vw - 8) left = x - r.width - 16; if (left < 8) left = 8; if (top + r.height > vh - 8) top = y - r.height - 16; if (top < 8) top = 8;
+  tip.style.left = left + 'px'; tip.style.top = top + 'px'; }
+function hideTip() { tip.hidden = true; }
+function bindTip(node, fn) {
+  node.addEventListener('pointerenter', function (e) { showTip(fn(), e.clientX, e.clientY); });
+  node.addEventListener('pointermove', function (e) { if (!tip.hidden) place(e.clientX, e.clientY); });
+  node.addEventListener('pointerleave', hideTip);
+  node.addEventListener('focus', function () { var r = node.getBoundingClientRect(); showTip(fn(), r.right, r.top); });
+  node.addEventListener('blur', hideTip);
+}
+function observe(host, draw) { var w = host.clientWidth; draw(); if (window.ResizeObserver) new ResizeObserver(function () { if (Math.abs(host.clientWidth - w) > 2) { w = host.clientWidth; draw(); } }).observe(host); }
+var RUNS = I.run_list || [];
+function runName(i) { return 'run ' + (i + 1); }
+function runTime(i) { var m = /T(\d{2}:\d{2})/.exec((RUNS[i] || {}).date || ''); return m ? m[1] : ''; }
+function runDesc(i) { var r = RUNS[i]; if (!r) return runName(i); return runName(i) + ' (' + (runTime(i) ? runTime(i) + ', ' : '') + r.runs + ' runs per build)'; }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function rerunLine(c, unit) { if (!c.run) return null; var s = 'From ' + runDesc(c.run) + '.'; if (c.prev) s += ' ' + cap(runName(c.prev.run)) + ' gave ' + fv(c.prev.v, unit) + (c.prev.load != null ? ' at load ' + c.prev.load.toFixed(2) : '') + '.'; return { c: 'tx', t: s }; }
+function loadLine(c) { if (c.load == null) return null; return { c: c.load >= 2 ? 'tw' : 'tx', t: 'Other load during the runs: ' + c.load.toFixed(2) + (c.load >= 2 ? ' (busier than the suite\'s limit of 2)' : '') }; }
+
+function axis(svg, dm, x, yTop, yBot, labelY, minGap) {
+  var ticks = []; for (var t = Math.pow(2, Math.ceil(Math.log2(dm[0]))); t <= dm[1]; t *= 2) ticks.push(t);
+  var step = 1; while (ticks.length > step && (x(ticks[step]) - x(ticks[0])) < minGap) step++;
+  ticks.forEach(function (t, i) {
+    var xx = x(t), one = Math.abs(t - 1) < 1e-9;
+    svg.appendChild(sv('line', { x1: xx, x2: xx, y1: yTop, y2: yBot, stroke: one ? 'var(--ink-2)' : 'var(--grid)', 'stroke-width': one ? 1.5 : 1 }));
+    if (i % step === 0 || one) svg.appendChild(sv('text', { x: xx, y: labelY, 'text-anchor': 'middle', 'class': 'tick' }, tl(t)));
+  });
+}
+
+function rulerChart(host, rows, aria) {
+  observe(host, function () {
+    host.textContent = '';
+    var W = Math.max(280, host.clientWidth), narrow = W < 520;
+    var labelW = narrow ? 84 : 150, valW = 54, rowH = narrow ? 36 : 38, top = 22;
+    var dm = domain(rows.map(function (r) { return r.v; }));
+    var x0 = labelW + 8, x1 = W - valW - 10, x = scale(dm[0], dm[1], x0, x1);
+    var H = top + rows.length * rowH + 4;
+    var svg = sv('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': aria });
+    axis(svg, dm, x, top - 4, H, 10, 30);
+    rows.forEach(function (r, i) {
+      var cy = top + i * rowH + rowH / 2, emph = r.key === 'hpl', base = r.base;
+      var g = sv('g', {});
+      var hit = sv('rect', { x: 0, y: cy - rowH / 2 + 1, width: W, height: rowH - 2, rx: 6, 'class': 'hit', tabindex: 0, 'aria-label': r.label + ' ' + fr(r.v) });
+      g.appendChild(hit);
+      g.appendChild(sv('text', { x: 0, y: cy - (r.sub ? 2 : -4), 'class': 'lab' }, r.label));
+      if (r.sub) g.appendChild(sv('text', { x: 0, y: cy + 12, 'class': 'sub' }, r.sub));
+      var col = emph ? 'var(--accent)' : base ? 'var(--ink)' : 'var(--ink-3)';
+      if (!base) g.appendChild(sv('line', { x1: x(1), x2: x(r.v), y1: cy, y2: cy, stroke: col, 'stroke-width': emph ? 3 : 2, 'stroke-linecap': 'round', 'class': 'grow' }));
+      g.appendChild(sv('circle', { cx: x(r.v), cy: cy, r: emph ? 7 : 5, fill: col, stroke: 'var(--surface)', 'stroke-width': 2 }));
+      g.appendChild(sv('text', { x: W, y: cy + 4, 'text-anchor': 'end', 'class': 'val' + (emph ? ' b' : '') }, fr(r.v)));
+      bindTip(hit, r.tip);
+      svg.appendChild(g);
+    });
+    host.appendChild(svg);
+  });
+}
+
+function barRound(xa, xb, y, h) {
+  var rr = Math.min(4, Math.abs(xb - xa), h / 2);
+  if (Math.abs(xb - xa) < 0.5) return 'M' + xa + ' ' + y + 'h0.5v' + h + 'h-0.5Z';
+  if (xb > xa) return 'M' + xa + ' ' + y + 'H' + (xb - rr) + 'Q' + xb + ' ' + y + ' ' + xb + ' ' + (y + rr) + 'V' + (y + h - rr) + 'Q' + xb + ' ' + (y + h) + ' ' + (xb - rr) + ' ' + (y + h) + 'H' + xa + 'Z';
+  return 'M' + xa + ' ' + y + 'H' + (xb + rr) + 'Q' + xb + ' ' + y + ' ' + xb + ' ' + (y + rr) + 'V' + (y + h - rr) + 'Q' + xb + ' ' + (y + h) + ' ' + (xb + rr) + ' ' + (y + h) + 'H' + xa + 'Z';
+}
+
+function barChart(host, rows, o) {
+  observe(host, function () {
+    host.textContent = '';
+    var W = Math.max(280, host.clientWidth), narrow = W < 560;
+    var labelW = narrow ? 118 : 222, valW = narrow ? 50 : (o.extra.length ? 62 + 62 * o.extra.length : 62), rowH = 25, top = 34;
+    var vals = []; rows.forEach(function (r) { vals.push(r.r); o.extra.forEach(function (e) { if (r[e.key] != null) vals.push(r[e.key]); }); });
+    var dm = domain(vals);
+    var x0 = labelW + 6, x1 = W - valW - 12, x = scale(dm[0], dm[1], x0, x1);
+    var H = top + rows.length * rowH + 6;
+    var svg = sv('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': o.aria });
+    axis(svg, dm, x, top - 6, H, 12, 34);
+    svg.appendChild(sv('text', { x: x(1), y: 26, 'text-anchor': 'middle', 'class': 'colh' }, o.baseName));
+    svg.appendChild(sv('text', { x: W - (narrow ? 0 : 62 * o.extra.length), y: 26, 'text-anchor': 'end', 'class': 'colh' }, 'hpl'));
+    if (!narrow) o.extra.forEach(function (e, j) { svg.appendChild(sv('text', { x: W - 62 * (o.extra.length - 1 - j), y: 26, 'text-anchor': 'end', 'class': 'colh' }, e.head)); });
+    rows.forEach(function (r, i) {
+      var cy = top + i * rowH + rowH / 2, g = sv('g', {});
+      var hit = sv('rect', { x: 0, y: cy - rowH / 2, width: W, height: rowH, rx: 4, 'class': 'hit', tabindex: 0, 'aria-label': r.p + ' ' + fr(r.r) });
+      g.appendChild(hit);
+      var t = sv('text', { x: 0, y: cy + 4, 'class': 'pn' }); t.textContent = r.p;
+      if (!narrow && r.tag) { var ts = sv('tspan', { 'class': 'tag', dx: 8 }, r.tag); t.appendChild(ts); }
+      g.appendChild(t);
+      var xa = x(1), xb = x(r.r);
+      g.appendChild(sv('path', { d: barRound(xa, xb, cy - 6, 12), fill: r.r < 1 ? 'var(--fast)' : 'var(--slow)', 'class': 'grow' }));
+      o.extra.forEach(function (e) { if (r[e.key] != null) g.appendChild(sv(e.shape === 'ring' ? 'circle' : 'rect', e.shape === 'ring' ? { cx: x(r[e.key]), cy: cy, r: 4.5, fill: 'var(--surface)', stroke: e.color, 'stroke-width': 2 } : { x: x(r[e.key]) - 4, y: cy - 4, width: 8, height: 8, transform: 'rotate(45 ' + x(r[e.key]) + ' ' + cy + ')', fill: e.color, stroke: 'var(--surface)', 'stroke-width': 1.5 })); });
+      g.appendChild(sv('text', { x: W - (narrow ? 0 : 62 * o.extra.length), y: cy + 4, 'text-anchor': 'end', 'class': 'val b' }, fr(r.r)));
+      if (!narrow) o.extra.forEach(function (e, j) { g.appendChild(sv('text', { x: W - 62 * (o.extra.length - 1 - j), y: cy + 4, 'text-anchor': 'end', 'class': 'val m' }, fr(r[e.key]))); });
+      bindTip(hit, r.tip);
+      svg.appendChild(g);
+    });
+    host.appendChild(svg);
+  });
+}
+
+function plainTable(host, head, rows) {
+  var t = el('table', 'plain'), th = el('thead'), tr = el('tr');
+  head.forEach(function (h) { tr.appendChild(el('th', null, h)); }); th.appendChild(tr); t.appendChild(th);
+  var tb = el('tbody'); rows.forEach(function (r) { var tr = el('tr'); r.forEach(function (c) { tr.appendChild(c && typeof c === 'object' ? el('td', c.cls, c.t) : el('td', null, c)); }); tb.appendChild(tr); }); t.appendChild(tb);
+  host.textContent = ''; host.appendChild(t);
+}
+
+var W = D.cells.wall, coreGeo = D.geo.wall.core || {};
+var others = D.langs.filter(function (l) { return l.key !== 'hpl'; }).map(function (l) { return l.key === 'lean' ? 'Lean\'s own backend' : l.name; });
+
+(function header() {
+  var e = $('eyebrow');
+  e.appendChild(el('span', null, 'lang-bench'));
+  e.appendChild(el('span', null, dateStr));
+  if (I.hpl) { var s = el('span', null, 'hpl '); s.appendChild(el('span', 'sha', I.hpl)); e.appendChild(s); }
+  $('h1').textContent = 'hpl against ' + nw(others.length) + ' other toolchains';
+  $('lede').textContent = 'hpl compiles Lean 4 to C. lang-bench runs the same programs through hpl, ' + listJoin(others) + ', checks every output against its expected hash, then times each build on one machine.';
+  var lp = $('logpaper'), w = 1120, h = 220; lp.setAttribute('viewBox', '0 0 ' + w + ' ' + h); lp.setAttribute('preserveAspectRatio', 'none');
+  for (var d = 0; d < 7; d++) for (var k = 1; k < 10; k++) { var xx = (d + Math.log10(k)) / 7 * w; lp.appendChild(sv('line', { x1: xx, x2: xx, y1: 0, y2: h, stroke: k === 1 ? 'var(--rule)' : 'var(--grid)', 'stroke-width': 1 })); }
+  var mask = sv('linearGradient', { id: 'lpf', x1: 0, x2: 0, y1: 0, y2: 1 }); mask.appendChild(sv('stop', { offset: 0, 'stop-color': 'var(--bg)', 'stop-opacity': 0 })); mask.appendChild(sv('stop', { offset: 1, 'stop-color': 'var(--bg)', 'stop-opacity': 1 }));
+  var defs = sv('defs', {}); defs.appendChild(mask); lp.appendChild(defs); lp.appendChild(sv('rect', { x: 0, y: 0, width: w, height: h, fill: 'url(#lpf)' }));
+})();
+
+(function hero() {
+  var h = coreGeo.hpl;
+  var f = $('herofig');
+  f.appendChild(document.createTextNode(h ? h.g.toFixed(2) : '–')); f.appendChild(el('span', 'x', '×'));
+  var cap = $('herocap');
+  cap.appendChild(document.createTextNode('hpl\'s wall time as a multiple of '));
+  cap.appendChild(el('strong', null, 'C at -O3'));
+  var coreNames = D.core.map(function (g) { return GROUP[g] ? GROUP[g].name.toLowerCase() : g; });
+  cap.appendChild(document.createTextNode(': the geometric mean over ' + (h ? nw(h.n) : '') + ' programs (the ' + listJoin(coreNames) + ' groups). Below 1 is faster than C.'));
+  var rows = D.langs.filter(function (l) { return coreGeo[l.key]; }).map(function (l) {
+    var g = coreGeo[l.key];
+    var sub = l.key === 'lean' ? 'own backend' : l.key === BASE ? 'the baseline' : lsub(l.key, 'wall');
+    if (g.n < g.N) sub = g.n + ' of ' + g.N + ' programs';
+    return { key: l.key, label: l.name, sub: sub, v: g.g, base: l.key === BASE, tip: function () {
+      var t = [{ c: 'tv', t: fr(g.g) + ' C -O3' }, { c: 'tl', t: l.name + (lsub(l.key, 'wall') ? ', ' + lsub(l.key, 'wall') : '') }, { c: 'tx', t: 'Geometric mean of wall time over ' + g.n + ' of ' + g.N + ' programs' }];
+      if (g.n < g.N && g.hpl != null && l.key !== 'hpl') t.push({ c: 'tl', t: 'hpl on the same ' + g.n + ' programs: ' + fr(g.hpl) });
+      return t; } };
+  }).sort(function (a, b) { return a.v - b.v; });
+  $('rulert').textContent = 'Wall time, × C -O3, geometric mean';
+  rulerChart($('ruler'), rows, 'Geometric mean wall time of each language as a multiple of C -O3');
+
+  var chips = $('chips');
+  D.groups.forEach(function (g) {
+    var geo = (D.geo.wall[g.key] || {}).hpl, vs = 'C -O3';
+    if (!geo && g.key === 'real' && D.realGeo.hpl) { geo = D.realGeo.hpl; vs = 'Rust'; }
+    if (!geo) return;
+    var c = el('span', 'chip ' + bin(geo.g)); c.tabIndex = 0;
+    c.appendChild(el('span', null, g.name)); c.appendChild(el('b', null, fr(geo.g) + (vs === 'Rust' ? ' Rust' : '')));
+    c.setAttribute('aria-label', g.name + ': hpl ' + fr(geo.g) + ' ' + vs);
+    bindTip(c, function () { return [{ c: 'tv', t: fr(geo.g) + ' ' + vs }, { c: 'tl', t: 'hpl, ' + g.name.toLowerCase() + ' group' }, { c: 'tx', t: 'Geometric mean of wall time over ' + geo.n + ' of ' + geo.N + ' programs' }, { c: 'tx', t: g.desc }]; });
+    chips.appendChild(c);
+  });
+  $('chipsnote').textContent = 'hpl by group, geometric mean of wall time against C -O3' + (D.realGeo.hpl && !(D.geo.wall.real || {}).hpl ? '; the larger programs against ' + lname(RB) + ', since they have no C port.' : '.');
+
+  var tiles = $('tiles');
+  function tile(k, v, unit, d) { var t = el('div', 'tile'); t.appendChild(el('div', 'k', k)); var vv = el('div', 'v', v); if (unit) vv.appendChild(el('small', null, unit)); t.appendChild(vv); t.appendChild(el('div', 'd', d)); tiles.appendChild(t); }
+  var withC = D.groups.reduce(function (a, g) { return a.concat(g.programs); }, []).filter(function (p) { return W[p].hpl && W[p].hpl.r != null; });
+  var under = withC.filter(function (p) { return W[p].hpl.r < 1; });
+  tile('Faster than C -O3', under.length + ' of ' + withC.length, 'programs', 'Programs with a C port where hpl\'s median wall time is below C\'s.');
+  if (D.vsLean.g) tile('Against Lean\'s own backend', D.vsLean.g.toFixed(2) + '×', 'faster', 'Geometric mean over the ' + D.vsLean.n + ' programs both compile, from the same Lean source.');
+  if (D.realGeo.hpl) tile('Larger programs', fr(D.realGeo.hpl.g), 'Rust', 'hpl\'s wall time against Rust on the ' + D.realGeo.hpl.n + ' larger programs, geometric mean.');
+  var worst = D.behind[0];
+  if (worst) tile('Furthest behind', fr(worst.r), worst.vs === BASE ? 'C' : lname(worst.vs), worst.p + ': ' + (D.programs[worst.p].desc || '') + '. The next section shows every program.');
+})();
+
+(function programs() {
+  var rows = [];
+  D.groups.forEach(function (g) { g.programs.forEach(function (p) { var c = W[p].hpl; if (c && c.r != null) rows.push({ p: p, tag: g.key, r: c.r, lean: W[p].lean && W[p].lean.r, tip: progTip(p, BASE) }); }); });
+  rows.sort(function (a, b) { return a.r - b.r; });
+  var nf = rows.filter(function (r) { return r.r < 1; }).length;
+  $('progp').textContent = 'hpl\'s wall time against C -O3 for each of the ' + rows.length + ' programs that have a C port, fastest first. ' + nf + ' bars point left, where hpl is faster than C, and ' + (rows.length - nf) + ' point right, where it is slower. The ring marks the same Lean source built by Lean\'s own backend.';
+  var lg = $('barlegend');
+  [['sw', 'var(--fast)', 'hpl faster than C'], ['sw', 'var(--slow)', 'hpl slower than C'], ['ring', null, 'Lean\'s own backend'], ['vline', null, 'C -O3 = 1×']].forEach(function (k) {
+    var s = el('span', 'key'), m = el('span', k[0]); if (k[1]) m.style.background = k[1]; s.appendChild(m); s.appendChild(el('span', null, k[2])); lg.appendChild(s); });
+  barChart($('bars'), rows, { baseName: 'C -O3', aria: 'hpl wall time against C -O3 per program', extra: [{ key: 'lean', head: 'Lean', shape: 'ring', color: 'var(--ink-2)' }] });
+  plainTable($('barstable'), ['Program', 'Group', 'hpl', 'Lean', 'C -O3', 'hpl × C', 'Lean × C'], rows.map(function (r) {
+    var c = W[r.p]; return [r.p, r.tag, fv(c.hpl.v, 'ms'), c.lean && c.lean.v != null ? fv(c.lean.v, 'ms') : (c.lean ? c.lean.s : '–'), fv(c[BASE].v, 'ms'), fr(r.r), fr(r.lean)]; }));
+})();
+
+function progTip(p, base) {
+  return function () {
+    var c = W[p], bv = c[base] && c[base].v, t = [];
+    var hv = c.hpl && c.hpl.v;
+    t.push({ c: 'tv', t: p });
+    t.push({ c: 'tx', t: (D.programs[p].desc || '') + (D.programs[p].args ? ' · args ' + D.programs[p].args : '') });
+    [['hpl', 'var(--accent)'], ['lean', 'var(--ink-2)'], [base, 'var(--ink)']].forEach(function (k) {
+      var cc = c[k[0]]; if (!cc) return;
+      if (cc.v != null) t.push({ row: true, color: k[1], v: fv(cc.v, 'ms'), t: lname(k[0]) + (bv && k[0] !== base ? ' · ' + fr(cc.v / bv) : '') });
+      else t.push({ row: true, color: k[1], v: cc.s === 'GAP' ? 'no port' : cc.s, t: lname(k[0]) });
+    });
+    var vs = D.variants[p]; if (vs && vs.hpl) vs.hpl.forEach(function (v) { t.push({ c: 'tx', t: 'hpl, ' + (BUILD_NAMES[v.b] || v.b) + ': ' + fv(v.v, 'ms') + (bv ? ' · ' + fr(v.v / bv) : '') }); });
+    var ll = c.hpl ? loadLine(c.hpl) : null; if (ll) t.push(ll);
+    var byRun = {};
+    ['hpl', 'lean', base].forEach(function (k) { if (c[k] && c[k].run) (byRun[c[k].run] = byRun[c[k].run] || []).push(lname(k)); });
+    Object.keys(byRun).forEach(function (n) { var xs = byRun[n]; t.push({ c: 'tx', t: listJoin(xs) + (xs.length > 1 ? ' rows come' : ' row comes') + ' from ' + runDesc(+n) + '.' }); });
+    return t;
+  };
+}
+
+var mstate = { m: 'wall', v: 'r' };
+(function matrixSetup() {
+  var segm = $('segm');
+  D.measures.forEach(function (m, i) {
+    var id = 'm-' + m.key, inp = el('input'); inp.type = 'radio'; inp.name = 'measure'; inp.id = id; inp.value = m.key; if (i === 0) inp.checked = true;
+    var lab = el('label', null, m.label); lab.htmlFor = id; segm.appendChild(inp); segm.appendChild(lab);
+    inp.addEventListener('change', function () { mstate.m = m.key; matrix(); });
+  });
+  var segv = $('segv');
+  [['r', '× C -O3'], ['a', 'Measured values']].forEach(function (o, i) {
+    var id = 'v-' + o[0], inp = el('input'); inp.type = 'radio'; inp.name = 'cellv'; inp.id = id; if (i === 0) inp.checked = true;
+    var lab = el('label', null, o[1]); lab.htmlFor = id; segv.appendChild(inp); segv.appendChild(lab);
+    inp.addEventListener('change', function () { mstate.v = o[0]; matrix(); });
+  });
+  var lg = $('mxlegend');
+  var sc = el('div'); sc.style.display = 'grid'; sc.style.gap = '3px';
+  var strip = el('span', 'scale'); BN.forEach(function (b) { strip.appendChild(el('span', b)); }); sc.appendChild(strip);
+  var labs = el('div', 'scale-labels'); labs.appendChild(el('span', null, 'faster than C')); labs.appendChild(el('span', null, '≈ C')); labs.appendChild(el('span', null, 'slower')); sc.appendChild(labs);
+  lg.appendChild(sc);
+  var cuts = el('span', 'mono muted'); cuts.style.fontSize = '11px'; cuts.textContent = 'bands at ' + BINS.map(function (b) { return fr(b); }).join(' · '); lg.appendChild(cuts);
+  var g1 = el('span', 'key'); var gs = el('span', 'sw'); gs.style.background = 'repeating-linear-gradient(135deg, transparent 0 3px, var(--gap-ink) 3px 4px)'; g1.appendChild(gs); g1.appendChild(el('span', null, 'no port in that language')); lg.appendChild(g1);
+  if (RUNS.length > 1) { var g2 = el('span', 'key'); g2.appendChild(el('span', 'rrkey', RUNS.slice(1).map(function (r, i) { return i + 2; }).join(' '))); g2.appendChild(el('span', null, 'a corner number names the later run a cell comes from; see How it was measured')); lg.appendChild(g2); }
+  $('mxp').textContent = 'Each cell is a language\'s result divided by C -O3\'s on the same program; C\'s own column gives the measured value. Hover a cell for the measured value, the build and the machine load, or switch the cells to measured values.';
+  matrix();
+})();
+
+function matrix() {
+  var m = mstate.m, M = MEAS[m], C = D.cells[m], G = D.geo[m];
+  var t = $('mx'); t.textContent = '';
+  var thead = el('thead'), tr = el('tr');
+  var th0 = el('th', 'prog', 'Program'); tr.appendChild(th0);
+  D.langs.forEach(function (l) { var th = el('th', l.key === 'hpl' ? 'hpl' : null); th.appendChild(el('span', 'ln', l.name)); th.appendChild(el('span', 'lb', l.key === BASE ? (l.sub[m] || '') + ' · measured' : (l.sub[m] || ''))); tr.appendChild(th); });
+  thead.appendChild(tr); t.appendChild(thead);
+  var tb = el('tbody'), ncol = D.langs.length + 1;
+  D.groups.forEach(function (g) {
+    var gr = el('tr', 'grp'), gth = el('th', null, g.name); gth.colSpan = ncol; gth.appendChild(el('span', 'gd', g.desc)); gr.appendChild(gth); tb.appendChild(gr);
+    g.programs.forEach(function (p) {
+      var r = el('tr'), rh = el('th', 'rowh'); rh.scope = 'row'; rh.appendChild(el('span', 'pn', p)); if (D.programs[p].desc) rh.appendChild(el('span', 'pd', D.programs[p].desc)); r.appendChild(rh);
+      D.langs.forEach(function (l) {
+        var c = C[p][l.key] || { s: 'none' }, td = el('td', 'c'); td.dataset.p = p; td.dataset.l = l.key;
+        if (c.s === 'ok') {
+          if (l.key === BASE) { td.classList.add('base'); td.textContent = fv(c.v, M.unit); }
+          else if (c.r != null) { td.classList.add(bin(c.r)); td.textContent = mstate.v === 'r' ? fr(c.r) : fv(c.v, M.unit); }
+          else { td.classList.add('plain'); td.textContent = fv(c.v, M.unit); }
+          if (l.key === 'hpl') td.classList.add('hplc');
+          if (c.run) { td.classList.add('rr'); td.appendChild(el('span', 'rn', String(c.run + 1))); }
+        } else if (c.s === 'GAP') { td.classList.add('gap'); td.textContent = 'no port'; }
+        else if (c.s === 'FAIL') { td.classList.add('fail'); td.textContent = 'FAIL'; }
+        else if (c.s === 'na') { td.classList.add('none'); td.textContent = 'n/a'; }
+        else { td.classList.add('none'); td.textContent = '–'; }
+        r.appendChild(td);
+      });
+      tb.appendChild(r);
+    });
+    var geo = G[g.key];
+    if (geo && Object.keys(geo).length) {
+      var r = el('tr', 'gm'), rh = el('th', 'rowh'); rh.scope = 'row'; rh.appendChild(el('span', 'pn', 'Geometric mean')); rh.appendChild(el('span', 'pd', '× C -O3, ' + g.name.toLowerCase())); r.appendChild(rh);
+      D.langs.forEach(function (l) {
+        var x = geo[l.key], td = el('td', 'c');
+        if (!x) { td.classList.add('none'); td.textContent = '–'; }
+        else if (l.key === BASE) { td.classList.add('base'); td.textContent = '1×'; }
+        else { td.classList.add(bin(x.g)); td.textContent = fr(x.g); if (x.n < x.N) td.appendChild(el('sup', null, x.n + '/' + x.N)); if (l.key === 'hpl') td.classList.add('hplc');
+          td.dataset.gg = g.key; td.dataset.l = l.key; }
+        r.appendChild(td);
+      });
+      tb.appendChild(r);
+    } else if (g.key === 'real') {
+      var r2 = el('tr', 'gm'), th2 = el('th', 'rowh'); th2.colSpan = ncol; th2.style.position = 'static'; var sp = el('span', 'pd', 'These programs have no C port, so their cells give measured values. The next section compares them with ' + lname(RB) + '.'); th2.appendChild(sp); r2.appendChild(th2); tb.appendChild(r2);
+    }
+  });
+  t.appendChild(tb);
+  var notes = { wall: 'Wall time is the median of each row\'s runs' + (RUNS.length > 1 ? ' (' + RUNS.map(function (r, i) { return r.runs + ' in ' + runName(i); }).join(', ') + ')' : I.runs ? ' (' + I.runs + ')' : '') + '. C# is timed warm: runs 3 to 5 of Main inside one process.',
+    instr: 'User-space instructions over all threads, including runtimes\' helper threads. C# is a cold JIT process here.',
+    rss: 'Peak resident memory of the process. Each value includes a small floor from the measuring parent. C# is a cold JIT process here.',
+    bin: 'Size of the stripped executable. C# is NativeAOT here, so its runtime is inside the binary as it is for the others.' };
+  $('mxnote').textContent = notes[m] || '';
+}
+
+$('mx').addEventListener('pointerover', function (e) { var td = e.target.closest && e.target.closest('td.c'); if (!td) { hideTip(); return; } var t = cellTip(td); if (t.length) showTip(t, e.clientX, e.clientY); else hideTip(); });
+$('mx').addEventListener('pointermove', function (e) { if (!tip.hidden) place(e.clientX, e.clientY); });
+$('mx').addEventListener('pointerleave', hideTip);
+function cellTip(td) {
+  var m = mstate.m, M = MEAS[m], l = td.dataset.l;
+  if (td.dataset.gg) { var x = D.geo[m][td.dataset.gg][l]; var t0 = [{ c: 'tv', t: fr(x.g) + ' C -O3' }, { c: 'tl', t: lname(l) + ', ' + GROUP[td.dataset.gg].name.toLowerCase() }, { c: 'tx', t: M.label + ', geometric mean over ' + x.n + ' of ' + x.N + ' programs' }];
+    if (x.n < x.N && x.hpl != null && l !== 'hpl') t0.push({ c: 'tl', t: 'hpl on the same programs: ' + fr(x.hpl) }); return t0; }
+  var p = td.dataset.p; if (!p) return [];
+  var c = D.cells[m][p][l] || { s: 'none' }, t = [];
+  var who = lname(l) + (lsub(l, m) ? ', ' + lsub(l, m) : '');
+  if (c.s === 'ok') {
+    t.push({ c: 'tv', t: fv(c.v, M.unit) });
+    t.push({ c: 'tl', t: who + ' · ' + p });
+    if (c.r != null && l !== BASE) t.push({ c: 'tl', t: fr(c.r) + ' C -O3' });
+    var vs = m === 'wall' && D.variants[p] && D.variants[p][l];
+    if (vs) vs.forEach(function (v) { t.push({ c: 'tx', t: (BUILD_NAMES[v.b] || v.b) + ': ' + fv(v.v, 'ms') + (v.r != null ? ' · ' + fr(v.r) : '') }); });
+    var ll = loadLine(c); if (ll) t.push(ll);
+    var rl = rerunLine(c, M.unit); if (rl) t.push(rl);
+  } else if (c.s === 'GAP') { t.push({ c: 'tv', t: 'No port' }); t.push({ c: 'tl', t: who + ' · ' + p }); if (c.note) t.push({ c: 'tx', t: c.note }); }
+  else if (c.s === 'FAIL') { t.push({ c: 'tv', t: 'FAIL' }); t.push({ c: 'tl', t: who + ' · ' + p }); if (c.note) t.push({ c: 'tw', t: c.note }); }
+  else { t.push({ c: 'tv', t: 'Not measured' }); t.push({ c: 'tl', t: who + ' · ' + p }); }
+  return t;
+}
+
+(function real() {
+  var progs = (GROUP.real || { programs: [] }).programs.filter(function (p) { return D.real[p] && D.real[p].hpl != null; });
+  if (!progs.length) { $('real').hidden = true; return; }
+  var rg = D.realGeo;
+  $('realh').textContent = 'Larger programs, against ' + lname(RB);
+  var langsIn = D.langs.filter(function (l) { return l.key !== 'hpl' && progs.some(function (p) { return D.real[p][l.key] != null; }); }).map(function (l) { return l.name; });
+  var cnt = nw(progs.length); cnt = cnt.charAt(0).toUpperCase() + cnt.slice(1);
+  $('realp').textContent = cnt + ' programs closer to everyday code: records, closures, hash maps and graphs, written in ' + listJoin(langsIn) + '. Against ' + lname(RB) + ', hpl\'s geometric mean is ' + fr(rg.hpl.g) + (rg.lean ? ' and Lean\'s own backend\'s is ' + fr(rg.lean.g) : '') + '.';
+  var rows = progs.map(function (p) { return { p: p, tag: '', r: D.real[p].hpl, lean: D.real[p].lean, tip: progTip(p, RB) }; }).sort(function (a, b) { return a.r - b.r; });
+  var hasC = progs.some(function (p) { return D.real[p][BASE] != null; });
+  rows.forEach(function (r) { r.c = D.real[r.p][BASE]; });
+  var extra = [{ key: 'lean', head: 'Lean', shape: 'ring', color: 'var(--ink-2)' }];
+  if (hasC) { extra.push({ key: 'c', head: 'C', shape: 'diamond', color: 'var(--ink)' }); $('realp').textContent += ' The diamond marks C -O3, so the chart reads against both.'; }
+  barChart($('realbars'), rows, { baseName: lname(RB), aria: 'hpl wall time against Rust on the larger programs', extra: extra });
+  var head = ['Program', 'hpl', 'Lean'].concat(hasC ? ['C -O3'] : []).concat([lname(RB), 'hpl × ' + lname(RB), 'Lean × ' + lname(RB)]).concat(hasC ? ['C × ' + lname(RB)] : []);
+  plainTable($('realtable'), head, rows.map(function (r) { var c = W[r.p];
+    return [r.p, fv(c.hpl.v, 'ms'), c.lean && c.lean.v != null ? fv(c.lean.v, 'ms') : '–'].concat(hasC ? [c[BASE] && c[BASE].v != null ? fv(c[BASE].v, 'ms') : '–'] : []).concat([fv(c[RB].v, 'ms'), fr(r.r), fr(r.lean)]).concat(hasC ? [fr(r.c)] : []); }));
+})();
+
+(function beyond() {
+  var host = $('beyondcharts');
+  var coreP = D.groups.filter(function (g) { return D.core.indexOf(g.key) >= 0; }).reduce(function (a, g) { return a.concat(g.programs); }, []);
+  function minOf(m, k) { var v = null; coreP.forEach(function (p) { var c = D.cells[m] && D.cells[m][p] && D.cells[m][p][k]; if (c && c.s === 'ok' && (v == null || c.v < v)) v = c.v; }); return v; }
+  var txt = 'The same geometric mean over the core programs for three more measures, each against C -O3.';
+  if (MEAS.rss && MEAS.bin && minOf('rss', 'hpl') != null && minOf('rss', BASE) != null) txt += ' Small programs show each toolchain\'s fixed cost: hpl\'s smallest peak memory is ' + fv(minOf('rss', 'hpl'), 'kb') + ' and its smallest binary ' + fv(minOf('bin', 'hpl'), 'bytes') + ', against ' + fv(minOf('rss', BASE), 'kb') + ' and ' + fv(minOf('bin', BASE), 'bytes') + ' for C.';
+  $('beyondp').textContent = txt;
+  D.measures.forEach(function (m) {
+    if (m.key === 'wall') return;
+    var G = (D.geo[m.key] || {}).core || {};
+    var rows = D.langs.filter(function (l) { return G[l.key]; }).map(function (l) { var g = G[l.key];
+      return { key: l.key, label: l.name, sub: g.n < g.N ? g.n + ' of ' + g.N + ' programs' : (l.key === BASE ? 'the baseline' : l.key === 'lean' ? 'own backend' : l.sub[m.key]), v: g.g, base: l.key === BASE,
+        tip: function () { var t = [{ c: 'tv', t: fr(g.g) + ' C -O3' }, { c: 'tl', t: l.name + (l.sub[m.key] ? ', ' + l.sub[m.key] : '') }, { c: 'tx', t: m.label + ', geometric mean over ' + g.n + ' of ' + g.N + ' programs' }];
+          if (g.n < g.N && g.hpl != null && l.key !== 'hpl') t.push({ c: 'tl', t: 'hpl on the same programs: ' + fr(g.hpl) }); return t; } }; })
+      .sort(function (a, b) { return a.v - b.v; });
+    if (!rows.length) return;
+    var p = el('div', 'panel'), tt = el('div', 'panel-title'); tt.appendChild(el('span', 't', m.label)); tt.appendChild(el('span', 's', '× C -O3 · log scale'));
+    p.appendChild(tt); var c = el('div', 'chart'); p.appendChild(c); host.appendChild(p);
+    rulerChart(c, rows, m.label + ' as a multiple of C -O3');
+  });
+})();
+
+function runsBlock() {
+  var host = $('runsblock'); if (!RUNS.length) return;
+  var hd = el('div', 'sec-head'); var sameCpu = RUNS.every(function (r) { return r.cpu === RUNS[0].cpu; }), sameHpl = RUNS.every(function (r) { return r.hpl === RUNS[0].hpl; });
+  hd.appendChild(el('h3', null, RUNS.length > 1 ? cap(nw(RUNS.length)) + ' runs' + (sameCpu && sameHpl ? ', same machine and hpl build' : sameHpl ? ', same hpl build' : sameCpu ? ', same machine' : '') : 'The run'));
+  hd.appendChild(el('p', 'note', 'Load is the mean number of runnable tasks beside the benchmark during a row\'s runs; the suite counts a machine as quiet under 2. Hover any cell above for its row\'s load.' + (RUNS.length > 1 ? ' Where a row was measured in more than one run, the later run\'s row is used.' : '')));
+  host.appendChild(hd);
+  var box = el('div', 'runs'); host.appendChild(box);
+  RUNS.forEach(function (r, i) {
+    var d = el('div', 'run'), h = el('div', 'rh'); h.appendChild(el('b', null, cap(runName(i))));
+    h.appendChild(el('span', null, [runTime(i), r.runs ? r.runs + ' runs per build' : '', r.quiet === 'yes' ? 'quiet at start' : r.quiet === 'no' ? 'busy at start' : ''].filter(Boolean).join(' · '))); d.appendChild(h);
+    var progsTxt = i === 0 && RUNS.length > 1 ? 'Every other row: ' + r.rows + ' measured rows.' : (i === 0 ? 'All ' + r.rows + ' measured rows.' : listJoin(r.programs) + ': ' + listJoin(r.langs.map(lname)) + ' rows, ' + r.rows + ' in all.');
+    d.appendChild(el('div', 'rl', progsTxt));
+    if (r.load_med != null) d.appendChild(el('div', null, 'Load median ' + r.load_med.toFixed(2) + ', highest ' + r.load_max.toFixed(2) + '; ' + r.load_over15 + ' of ' + r.load_rows + ' rows at 1.5 or more, ' + r.load_over2 + ' at 2 or more.'));
+    if (r.note) d.appendChild(el('div', null, r.note));
+    box.appendChild(d);
+  });
+  var multi = I.multi || [];
+  if (multi.length) {
+    var det = el('details', 'tv'); det.appendChild(el('summary', null, 'Rows measured in more than one run (' + multi.length + ')'));
+    var tw = el('div', 'tablewrap'); det.appendChild(tw); host.appendChild(det);
+    plainTable(tw, ['Row'].concat(RUNS.map(function (r, i) { return cap(runName(i)); })), multi.map(function (x) {
+      var bn = x.b === (LANG[x.l] && LANG[x.l].build.wall) || x.b === x.l ? lname(x.l) : lname(x.l) + ' ' + x.b;
+      return [x.p + ' · ' + bn].concat(RUNS.map(function (r, i) { var v = x.vals.filter(function (y) { return y.run === i; })[0];
+        if (!v) return '–'; return { t: fv(v.v, 'ms') + ' · load ' + (v.load != null ? v.load.toFixed(2) : '–') + (x.used === i ? ' · used' : ''), cls: x.used === i ? 'used' : 'unused' }; })); }));
+  }
+}
+
+(function method() {
+  var f = $('facts');
+  function fact(k, v, mono) { f.appendChild(el('dt', null, k)); var d = el('dd', mono ? 'mono' : null, v); f.appendChild(d); return d; }
+  fact('Date', dateStr);
+  var shas = RUNS.map(function (r) { return r.hpl; }).filter(function (s, i, a) { return s && a.indexOf(s) === i; });
+  if (shas.length > 1) fact('hpl commit', RUNS.map(function (r, i) { return runName(i) + ' ' + r.hpl; }).join(', '), true);
+  else if (I.hpl) fact('hpl commit', I.hpl + (RUNS.length > 1 ? ', in every run' : ''), true);
+  fact('Machine', (I.cpu ? I.cpu + ', ' : '') + 'Zen 3 desktop, 12 threads' + (I.pinned === 'no' ? ', not pinned' : ''));
+  if (I.lean_version) fact('Lean toolchain', I.lean_version + ', for hpl and for Lean\'s own backend');
+  if (RUNS.length === 1 && I.runs) fact('Runs per build', I.runs + ', median reported');
+  if (I.mem_limit) fact('Memory limit', I.mem_limit);
+  runsBlock();
+  var cnt = I.counts || {}, parts = [(cnt.ok || 0) + ' measured'];
+  if (cnt.GAP) parts.push(cnt.GAP + ' with no port in that language');
+  parts.push((cnt.FAIL || 0) + ' failed');
+  Object.keys(cnt).forEach(function (k) { if (k !== 'ok' && k !== 'GAP' && k !== 'FAIL') parts.push(cnt[k] + ' ' + k); });
+  fact('Records', I.records + ': ' + parts.join(', '));
+  var v = $('vers'); I.versions.forEach(function (x) { var s = el('span', null, x[0]); s.appendChild(el('b', null, x[1])); v.appendChild(s); });
+  var fl = $('flags'); I.flags.forEach(function (x) { var d = el('div'); d.appendChild(el('span', 'muted', lname(x[0]))); d.appendChild(el('code', null, x[1])); fl.appendChild(d); });
+  var r = $('rules'); D.fairness.forEach(function (x) { r.appendChild(el('li', null, x)); });
+  $('foot').textContent = 'Every figure on this page is computed from the run\'s results files by lang-bench\'s page generator. Lower is faster everywhere; ratios are to C -O3 unless a chart says otherwise.';
+})();
+})();
+</script>

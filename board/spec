@@ -1,0 +1,6 @@
+# board: tic-tac-toe on a `Vector Cell 9`, full minimax from X's opening at cell r % 9, N rounds.
+# Output: the sum of the minimax scores and the number of positions visited.
+group=shape
+args=360
+start=1
+sha256=113ba39bdc795dd469fecdc689d5383cc3864085c227dfbfded7471eaf81251c

@@ -1,0 +1,4 @@
+build/
+results/*-ryzen-ai-9-hx-370.*
+.work/
+__pycache__/

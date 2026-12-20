@@ -1,0 +1,5 @@
+# game2-simd: game2 (../game2/spec.md) with the feature "simd": 32K particles of six Float32 fields, a plain loop each step (gravity, floor bounce); checksum: the sum of all fields' bits at the end. args: K balls, N steps, feature.
+group=game2
+args="20000 200 simd"
+start="1 1 simd"
+sha256=556636017b5fd0d3fc8dea5cabb07a7f6f0850d0fc203870f1eea0c0b9f62185

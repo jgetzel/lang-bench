@@ -1,0 +1,29 @@
+date	2026-11-13T13:06:40-08:00
+host	ryzen-5-5600x
+cpu	AMD Ryzen 5 5600X 6-Core Processor
+load_start	1.16 3.37 5.16
+runs	5
+pinned	no
+mem_limit	12G
+quiet	119 of 122 records under 1.5 cores of other work (the load column); mandelbrot c O3 1.61, nqueens c O2 1.53, nqueens c O3 1.52
+version_lean	Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+version_leanc_clang	clang version 23.1.0 (https://github.com/llvm/llvm-project ea7d852a70e8bdfaf601d6626a760f9771b2c4b4)
+version_hpl	hpl at d112b60cf, binary sha256 c32dd817072e
+version_clang	clang version 21.1.8
+version_rustc	rustc 1.99.0 (b940084d7 2026-09-28) (built from a source tarball)
+version_go	go version go1.26.10 linux/amd64
+version_dotnet	10.0.403
+version_ghc	9.10.3
+version_perf	perf version 7.3.1
+hw_mem_fills_event	none on this CPU
+nmi_watchdog	1
+flags_lean	lean -c; leanc -O3 -DNDEBUG (what lake's release build passes)
+flags_hpl	hpl --all; then as lean
+flags_c	clang -O2 | -O3, -lm
+flags_rust	rustc --edition 2021 -C opt-level=3 (cargo's release profile)
+flags_go	go build
+flags_cs	net10.0 Release, InvariantGlobalization, ImplicitUsings (the Benchmarks Game entries need it); jit: dotnet build, TieredPGO default; aot: PublishAot
+flags_haskell	ghc -O2 -rtsopts
+load_end	2.21 2.81 3.55
+mode	./run.sh --build-time (BUILD_RUNS 5, BUILD_TRIES 3)
+merged	the full run of 13:06 (this file's date and loads); every hpl and lean record from a second run at 14:46 (hpl phases as medians); the records of the first run at 1.5 or more replaced by their rerun (14:59, 15:05) where that was quieter; the lean-fn and hpl-fn records from a run at 15:2x. One hpl binary throughout.

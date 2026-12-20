@@ -1,0 +1,7 @@
+# cfold: build an expression of depth N, reassociate, fold constants; prints its value before and after.
+# stack_kb: the recursion is as deep as the reassociated chain (2^N); every build of this program runs under ulimit -s stack_kb.
+group=functional
+args=20
+start=4
+stack_kb=1048576
+sha256=0e038ab6ade055e804defde3964089b402ca17170e264b5918b07bece2ffa061

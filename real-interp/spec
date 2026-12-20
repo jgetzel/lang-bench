@@ -1,0 +1,5 @@
+# real-interp: one of the eight bench/real programs of high-perf-lean (research/27); prints the program output and steps
+group=real
+args=12
+start=1
+sha256=d6e542b3526faca66c6679bb03592fb71c6b7758b3b565c0d745a644d29a2a26

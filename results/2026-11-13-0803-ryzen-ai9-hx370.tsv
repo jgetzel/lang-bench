@@ -1,0 +1,5 @@
+date	program	group	language	build	args	ok	wall_ms	wall_min_ms	cpu_ms	instructions_u	peak_rss_kb	bin_bytes	startup_ms	allocs	alloc_bytes	sloc	note
+2026-11-13	nbody	kernel	c	O2	20000000	ok	1879.54	1879.32	1871.79	11720211845	8680	16144	2.85	1	NA	130	
+2026-11-13	nbody	kernel	c	O3	20000000	ok	1877.87	1876.80	1870.46	11720211657	8680	16144	3.05	1	NA	130	
+2026-11-13	nbody	kernel	hpl	hpl	20000000	ok	1904.90	1887.03	1895.98	12543628544	9108	4196136	6.90	10342	NA	83	refused=0
+2026-11-13	nbody	kernel	lean	lean	20000000	ok	11149.20	11086.16	11101.00	111167205229	8872	4187704	8.28	620010382	NA	83	

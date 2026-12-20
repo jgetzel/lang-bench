@@ -1,0 +1,4 @@
+group=game2
+args="20000 40 trees"
+start="1 1 trees"
+sha256=dae8903ca350cd2256e9dd37808419e3bc8060b9b677ce9f9b74ed2016c5103d

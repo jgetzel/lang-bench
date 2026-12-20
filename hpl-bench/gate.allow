@@ -1,0 +1,2 @@
+dijkstra	#769: Lake release passes --release (clone-lib, #509): +5.4% vs --all on Dijkstra (ryzen-ai-9-hx-370 714.14M vs 677.46M); remove this line with the fix
+shapes_grid_allocs	#2164: #1373 made Array (Array UInt32) flat rows; run_grid frees the old outer array each step and regrid maps into a new one (profile: 2072 B freed per step; Lean 1); last zero ae9fe0169f, first one 55e4b87962; remove this line with #2164

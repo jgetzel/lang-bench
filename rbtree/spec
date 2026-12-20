@@ -1,0 +1,5 @@
+# rbtree: insert the keys N-1 .. 0 into a red-black tree (value: key % 10 == 0), then fold to count the true values.
+group=functional
+args=4200000
+start=1
+sha256=f52a268554b60f60dd84ec62ff997da7e60e39b4671189bb8ed6b5cb0b01d13a

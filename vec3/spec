@@ -1,0 +1,7 @@
+# vec3: a particle kernel on 3-vectors: 1000 particles in a softened central field, N steps (semi-implicit Euler, dt 0.001).
+# lean: `Vector Float 3`; lean-arr: the same with `#[x, y, z]` arrays (shape-driven layout, high-perf-lean #1480).
+# Output: the bits of the sum of all position coordinates, then of all velocity coordinates.
+group=shape
+args=80000
+start=1
+sha256=a3f76e888b921842872d6faac240da30c2ee45291510f5d511c2bce7bb504889

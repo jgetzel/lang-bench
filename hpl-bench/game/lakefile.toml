@@ -1,0 +1,10 @@
+name = "game"
+defaultTargets = ["game"]
+
+[[require]]
+name = "hpl"
+path = "../.."
+
+[[lean_exe]]
+name = "game"
+root = "Game"
