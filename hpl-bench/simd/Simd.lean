@@ -1,5 +1,5 @@
-import HplSimd
-open HplSimd
+import LeanerSimd
+open LeanerSimd
 
 def fill (n : Nat) (seed : Nat) : FloatArray := Id.run do
   let mut a := FloatArray.emptyWithCapacity n

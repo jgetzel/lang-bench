@@ -1,7 +1,7 @@
 module
-public import Hpl.Annot
-import Hpl.Annot.NoAlloc
-import Hpl.Annot.CLayout
+public import Leaner.Annot
+import Leaner.Annot.NoAlloc
+import Leaner.Annot.CLayout
 
 public section
 

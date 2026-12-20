@@ -17,7 +17,7 @@ if [ ! -e "$S/.done" ]; then
 fi
 [ -e "$S/claim/.lake/build" ] || (cd "$S/claim" && ./build.sh) >&2
 cd "$S/swarm/lean"
-export HPL=$ROOT/.lake/build/bin/hpl
+export HPL=$ROOT/.lake/build/bin/leaner
 lake build swarm-lean >&2
 L=$(mktemp); (cd hpl && lake build swarm-lean) 2>&1 | tee "$L" >&2
 p=$(grep -c '^PANIC' "$L" || true); rm -f "$L"

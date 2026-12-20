@@ -5,14 +5,14 @@ ROOT=$PWD
 W=${W:?}
 HPL=${HPL:?}
 HPL_ROOT=$(cd "$(dirname "$HPL")/../../.." && pwd)
-HPL_LEAN_PATH=$HPL_ROOT/.lake/build/lib/lean
+LEANER_LEAN_PATH=$HPL_ROOT/.lake/build/lib/lean
 case ${1:-} in
 one)
   shift; p=$1 b=$2 src=$3 mode=$4
   d=$W/$p/$b-$mode; mkdir -p "$d"
-  export PATH=$G/bin:$PATH LEAN_CC=$G/bin/hpl-cc
+  export PATH=$G/bin:$PATH LEAN_CC=$G/bin/leaner-cc
   opts=(); [ "$mode" != typed ] || opts=(-Z typed)
-  { LEAN_PATH=$HPL_LEAN_PATH "$HPL" "$ROOT/$src/Main.lean" -o "$d/main.c" --runtime hpl "${opts[@]}" &&
+  { LEAN_PATH=$LEANER_LEAN_PATH "$HPL" "$ROOT/$src/Main.lean" -o "$d/main.c" --runtime leaner "${opts[@]}" &&
     leanc -O3 -DNDEBUG -c "$d/main.c" -o "$d/main.o" &&
     { leanc "$d/main.o" -o "$d/main" || { leanc -c tools/annot_stub.c -o "$d/stub.o" && leanc "$d/main.o" "$d/stub.o" -o "$d/main"; }; }; } > "$d/log" 2>&1 || { rm -f "$d/main"; echo "build FAIL $p $b $mode"; }
   exit 0 ;;
@@ -22,9 +22,9 @@ rust)
   rustc --edition 2021 -C opt-level=3 "$ROOT/$p/rust/main.rs" -o "$W/$p/rust" > "$W/$p/rust.log" 2>&1 || { rm -f "$W/$p/rust"; echo "build FAIL $p rust"; }
   exit 0 ;;
 esac
-G=$(cd "$HPL_ROOT" && lake query hplcc) || exit 1
+G=$(cd "$HPL_ROOT" && lake query leanercc) || exit 1
 export G
-[ -x "$G/bin/hpl-cc" ] && grep -qx "build=release" "$G/config.sh" && grep -qx "lto=thin" "$G/config.sh" && grep -qx "cc=clang" "$G/config.sh" || { echo "walltime-build: $G is not the release thin-LTO clang toolchain"; exit 1; }
+[ -x "$G/bin/leaner-cc" ] && grep -qx "build=release" "$G/config.sh" && grep -qx "lto=thin" "$G/config.sh" && grep -qx "cc=clang" "$G/config.sh" || { echo "walltime-build: $G is not the release thin-LTO clang toolchain"; exit 1; }
 echo "toolchain $G"
 mkdir -p "$W"; : > "$W/rows"
 for s in */spec; do

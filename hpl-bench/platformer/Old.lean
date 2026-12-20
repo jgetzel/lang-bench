@@ -1,6 +1,6 @@
-import Hpl.Annot
-import Hpl.Annot.CLayout
-import Hpl.Annot.NoAlloc
+import Leaner.Annot
+import Leaner.Annot.CLayout
+import Leaner.Annot.NoAlloc
 
 section
 

@@ -3,9 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 json=0; [ "${1:-}" = --json ] && { json=1; shift; }
-HPL=$(realpath "${1:-.lake/build/bin/hpl}"); R=${R:-7}
+HPL=$(realpath "${1:-.lake/build/bin/leaner}"); R=${R:-7}
 . bench/hplcc.sh
-[ -x "$HPL" ] || { echo "m4a: no hpl binary at $HPL; run lake build hpl first" >&2; exit 2; }
+[ -x "$HPL" ] || { echo "m4a: no hpl binary at $HPL; run lake build leaner first" >&2; exit 2; }
 (cd bench/rust && cargo build --release -q) >&2
 T=$PWD/.lake/m4a; rm -rf "$T"; mkdir -p "$T"
 SPECS=("matmul:512:Matmul:--decl matmul --decl fill"

@@ -6,12 +6,12 @@ K=${1:-10000}; N=${2:-1000}; R=${R:-7}; F1=${F1:-100}; F2=${F2:-300}; THREADS=${
 T=$ROOT/.lake/fgamepar; P=$ROOT/bench/fgame/par
 NPL=${NPL:-$((5 * K))}; VARS="np256 live$NPL"
 if [ -z "${NOBUILD:-}" ]; then
-  (lake -q build hpl HplPar >/dev/null 2>&1 || lake build hpl HplPar >&2)
+  (lake -q build hpl LeanerPar >/dev/null 2>&1 || lake build leaner LeanerPar >&2)
   export LEAN_PATH=$ROOT/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}
   mkdir -p "$T"
   leanc -c tests/shared/annot_stub.c -o "$T/stub.o"
   leanc -O2 -c bench/game/cascade.c -o "$T/count.o"
-  leanc -O3 -DNDEBUG -c .lake/build/ir/HplPar.c -o "$T/HplPar.o"
+  leanc -O3 -DNDEBUG -c .lake/build/ir/LeanerPar.c -o "$T/LeanerPar.o"
   leanc -O2 -c "$P/count-hpl.c" -o "$T/count-hpl.o"
   WRAP=(-Wl,--wrap=lean_dec_ref_cold -Wl,--wrap=mi_free -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_io_mono_nanos_now)
   cp bench/fgame/Natural.lean "$T/Natural.lean"
@@ -23,22 +23,22 @@ if [ -z "${NOBUILD:-}" ]; then
     bs="lean hpl"; [ $v = natural ] || bs="$bs par"
     for b in hpl par; do
       [ $b = hpl ] || [ $v != natural ] || continue
-      .lake/build/bin/hpl "$f" -o "$T/$v-$b.c" --strict -Z allow-boxed -Z enable=par-rt $([ $b = par ] || echo -Z disable=par) 2>"$T/$v-$b.log" \
+      .lake/build/bin/leaner "$f" -o "$T/$v-$b.c" --strict -Z allow-boxed -Z enable=par-rt $([ $b = par ] || echo -Z disable=par) 2>"$T/$v-$b.log" \
         || { grep -v ': note:' "$T/$v-$b.log" >&2; echo "fgamepar: hpl refused $f" >&2; exit 1; }
     done
     [ $v = natural ] || grep -q '^static [a-z0-9_]* hpl_par_[A-Za-z0-9_]*physics' "$T/$v-par.c" || { echo "fgamepar: no join driver for physics in $T/$v-par.c" >&2; exit 1; }
     for b in $bs; do
       leanc -O3 -DNDEBUG -c "$T/$v-$b.c" -o "$T/$v-$b.o"
-      leanc "$T/$v-$b.o" "$T/stub.o" "$T/HplPar.o" -o "$T/$v-$b"
-      leanc "$T/$v-$b.o" "$T/stub.o" "$T/HplPar.o" "$T/count.o" "${WRAP[@]}" -o "$T/$v-$b-count"
+      leanc "$T/$v-$b.o" "$T/stub.o" "$T/LeanerPar.o" -o "$T/$v-$b"
+      leanc "$T/$v-$b.o" "$T/stub.o" "$T/LeanerPar.o" "$T/count.o" "${WRAP[@]}" -o "$T/$v-$b-count"
     done
     [ $v = natural ] || for t in $THREADS; do for al in mimalloc platform; do
       o=$T/$v-hplrt$t; [ $al = mimalloc ] || o=$o-count
-      .lake/build/bin/hpl "$f" -o "$o.c" --strict -Z allow-boxed -Z enable=par-rt --runtime hpl -Z allow-rt \
-        --allocator $al --threads $((t - 1)) 2>"$o.log" || { grep -v ': note:' "$o.log" >&2; echo "fgamepar: hpl --runtime hpl refused $f" >&2; exit 1; }
+      .lake/build/bin/leaner "$f" -o "$o.c" --strict -Z allow-boxed -Z enable=par-rt --runtime leaner -Z allow-rt \
+        --allocator $al --threads $((t - 1)) 2>"$o.log" || { grep -v ': note:' "$o.log" >&2; echo "fgamepar: leaner --runtime leaner refused $f" >&2; exit 1; }
       leanc -O3 -DNDEBUG -c "$o.c" -o "$o.o"
-      if [ $al = mimalloc ]; then leanc "$o.o" "$T/stub.o" "$T/HplPar.o" -o "$o"
-      else leanc "$o.o" "$T/stub.o" "$T/HplPar.o" "$T/count-hpl.o" -Wl,--wrap=malloc -Wl,--wrap=clock_gettime -o "$o"; fi
+      if [ $al = mimalloc ]; then leanc "$o.o" "$T/stub.o" "$T/LeanerPar.o" -o "$o"
+      else leanc "$o.o" "$T/stub.o" "$T/LeanerPar.o" "$T/count-hpl.o" -Wl,--wrap=malloc -Wl,--wrap=clock_gettime -o "$o"; fi
     done; done
   done
 fi

@@ -20,7 +20,7 @@ if col == "build_stages":  # the stage split of the hpl and lean builds; then hp
     for r in rows:
         if r["language"] not in ("hpl", "lean") or r["ok"] != "ok" or r[col] == "NA": continue
         st = {k: float(v) for k, v in (kv.split("=") for kv in r[col].split(";"))}
-        if r["language"] == "hpl":   # hpl -Z timings: frontend is Lean's elaboration, the other lines are hpl's
+        if r["language"] == "hpl":   # leaner -Z timings: frontend is Lean's elaboration, the other lines are hpl's
             el = st["hpl.frontend"]; own = st["hpl"] - el
             for k, v in st.items():
                 if k.startswith("hpl.") and k != "hpl.frontend" and r["build"] == "hpl": phases[k[4:]] = phases.get(k[4:], 0) + v

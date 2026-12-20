@@ -2,7 +2,7 @@
 . "$(dirname "$0")/../../tests/Harness/memcap.sh"
 set -euo pipefail
 cd "$(dirname "$0")/../.."; ROOT=$PWD; . bench/hplcc.sh
-lake build hpl >&2
+lake build leaner >&2
 export LEAN_PATH=$ROOT/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}
 T=$ROOT/.lake/game2; rm -rf "$T"; mkdir -p "$T"
 LIB=$(lean --print-prefix)/lib/lean
@@ -10,7 +10,7 @@ cd bench/game2
 json=""; [ "${1:-}" = "--json" ] && { json=--json; shift; }
 leanc -c "$ROOT/tests/shared/annot_stub.c" -o "$T/stub.o"
 lean -c "$T/ref.c" Game2.lean
-"$ROOT"/.lake/build/bin/hpl Game2.lean -o "$T/hpl.c" --c-header "$T/game2.h" --decl update ${HPLFLAGS:-} 2>/dev/null
+"$ROOT"/.lake/build/bin/leaner Game2.lean -o "$T/hpl.c" --c-header "$T/game2.h" --decl update ${HPLFLAGS:-} 2>/dev/null
 INIT=$(sed -n 's/^LEAN_EXPORT lean_object\* \(runtime_initialize_[A-Za-z0-9_]*Game2\)(uint8_t.*/\1/p' "$T/hpl.c")
 [ -n "$INIT" ] || { echo "no initializer in hpl.c" >&2; exit 1; }
 grep -q "^LEAN_EXPORT lean_object\* $INIT(" "$T/ref.c" || { echo "initializer $INIT missing from ref.c" >&2; exit 1; }

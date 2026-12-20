@@ -1,11 +1,11 @@
 module
-public import Hpl.Annot
-public import Hpl.Annot.CLayout
+public import Leaner.Annot
+public import Leaner.Annot.CLayout
 
 /-! Entity simulation ("bunnymark" without drawing), hand-shaped for hpl: the ball step, `warm`, `total` and `render` of
 high-perf-lean's bench/fgame/Hand.lean on a generated tile map (rules: ../c/main.c). The arrays are owned by the loop, never in
 a structure, and updated by index; `Ent` is `@[c_layout]`, so hpl keeps the balls as flat 24-byte records. Same output as
-../lean/Main.lean. Needs hpl's `Hpl.Annot` library on LEAN_PATH (run.sh takes it from beside the hpl binary). -/
+../lean/Main.lean. Needs hpl's `Leaner.Annot` library on LEAN_PATH (run.sh takes it from beside the hpl binary). -/
 
 public section
 

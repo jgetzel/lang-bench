@@ -3,11 +3,11 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."; ROOT=$PWD
 . bench/hplcc.sh
-lake build hpl >&2
+lake build leaner >&2
 H=$PWD/bench/hotreload; OUT=${OUT:-$PWD/.lake/hotreload}; mkdir -p "$OUT"; INC=$(lean --print-prefix)/include
 t() { local s=$(date +%s%N); "$@"; echo $(( ($(date +%s%N) - s) / 1000000 )); }
 leanc -O3 -rdynamic "$H/host.c" -o "$OUT/host" -ldl
-HPL=$ROOT/.lake/build/bin/hpl
+HPL=$ROOT/.lake/build/bin/leaner
 for v in ${@:-1 2 3}; do
   D=$OUT/v$v; mkdir -p "$D"; cp "$H/Gameplay$v.lean" "$D/Gameplay.lean"; cd "$D"; export LEAN_PATH=$D
   ms=$(t lean -o Gameplay.olean Gameplay.lean); echo "build v$v lean $ms"

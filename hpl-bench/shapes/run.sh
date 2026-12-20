@@ -2,7 +2,7 @@
 set -euo pipefail
 json=0; [ "${1:-}" = "--json" ] && json=1
 R=$(cd "$(dirname "$0")/../.." && pwd); . "$R/bench/hplcc.sh"; export LEAN_PATH=$R/.lake/build/lib/lean
-(cd "$R" && { lake -q build hpl >/dev/null 2>&1 || lake build hpl >&2; })
+(cd "$R" && { lake -q build hpl >/dev/null 2>&1 || lake build leaner >&2; })
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT; cp "$R/lean-toolchain" "$T"; cd "$T"
 leanc -O2 -c "$R/bench/game/cascade.c" -o count.o
 ins() { perf stat -x, -e instructions:u "$@" 2>&1 >/dev/null | awk -F, '/instructions/{print $1}'; }
@@ -11,7 +11,7 @@ for v in ${VARIANTS:-base full}; do
   if [ $v = base ]; then sed '/^-- BEGIN task/,/^-- END task/d; /-- TASK$/d' "$R/bench/shapes/Shapes.lean" > Shapes.lean; modes="${MODES:-flat hof sum option tuple string list tree grid hashmap}"
   else cp "$R/bench/shapes/Shapes.lean" Shapes.lean; modes="flat task"; fi
   lean -c lean.c Shapes.lean
-  "$R/.lake/build/bin/hpl" Shapes.lean -o hpl.c --strict 2>hpl.log || { grep -v ': note:' hpl.log >&2; exit 1; }
+  "$R/.lake/build/bin/leaner" Shapes.lean -o hpl.c --strict 2>hpl.log || { grep -v ': note:' hpl.log >&2; exit 1; }
   for b in lean hpl; do leanc -O3 -DNDEBUG -c $b.c -o $b.o; leanc $b.o -o plain-$b
     leanc $b.o count.o -Wl,--wrap=lean_dec_ref_cold -Wl,--wrap=mi_free -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_io_mono_nanos_now -o shapes-$b; done
   for m in $modes; do

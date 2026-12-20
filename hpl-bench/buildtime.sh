@@ -4,10 +4,10 @@ set -euo pipefail
 cd "$(dirname "$0")/real"
 . ../../bench/hplcc.sh
 N=${N:-3}; CONFIGS=${CONFIGS:-"lean hpl hpl+split4 hpl+dev hpl+dev+split4"}; PHASES=${PHASES:-1}
-ROOT=$(cd ../.. && pwd); HPL=$ROOT/.lake/build/bin/hpl
+ROOT=$(cd ../.. && pwd); HPL=$ROOT/.lake/build/bin/leaner
 TIMEFORMAT='%R %U %S'
 trap 'git -C "$ROOT" checkout -- bench/real/lean/Json.lean bench/real/lean/Regex.lean bench/real/lean/Interp.lean' EXIT
-( cd "$ROOT" && lake build hpl >&2 )
+( cd "$ROOT" && lake build leaner >&2 )
 
 export LAKE_ARTIFACT_CACHE=false
 K=0

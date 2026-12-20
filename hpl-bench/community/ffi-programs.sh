@@ -6,17 +6,17 @@ ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 W=${FFI_PROGRAMS_DIR:-$ROOT/.lake/ffi-programs}; mkdir -p "$W"
 HEX=${HEX:-$HOME/.cache/breadth-pkgs/hex-all}
 RT_PIN_hexgf2=398
-facet='nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]'
+facet='nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]'
 head_() {
   cat <<EOF
 import Lake
 open Lake DSL System
 package $1 where
   moreLinkArgs := #["-Wl,--gc-sections"]
-def hplConfig : Lean.NameMap String := match get_config? args with | some v => (∅ : Lean.NameMap String).insert \`args v | none => ∅
-require hpl from "$ROOT" with hplConfig
-module_data hplO : FilePath
-module_facet hplArgs (mod : Module) : Option (Array String) := return .pure (some #[])
+def leanerConfig : Lean.NameMap String := match get_config? args with | some v => (∅ : Lean.NameMap String).insert \`args v | none => ∅
+require leaner from "$ROOT" with leanerConfig
+module_data leanerO : FilePath
+module_facet leanerArgs (mod : Module) : Option (Array String) := return .pure (some #[])
 EOF
 }
 lake_hexgf2() {
@@ -35,7 +35,7 @@ lean_lib HexGF2 where
 lean_exe bench_HexGF2Bench where
   srcDir := "$HEX/bench"
   root := \`HexGF2Bench
-  moreLinkArgs := #["@.lake/build/hpl-link.args", "@.lake/build/hpl-link-HexGF2Bench.args"]
+  moreLinkArgs := #["@.lake/build/leaner-link.args", "@.lake/build/hpl-link-HexGF2Bench.args"]
   $facet
 EOF
   sed "s#@LIBS@#$(dirname "$HEX")/hex-libs#g" "$(dirname "$0")/breadth/hex-all.lake"
@@ -46,7 +46,7 @@ run() {
     mkdir -p "$W/$p/$v"; "lake_$p" > "$W/$p/$v/lakefile.lean.new"
     cmp -s "$W/$p/$v/lakefile.lean.new" "$W/$p/$v/lakefile.lean" 2> /dev/null && rm "$W/$p/$v/lakefile.lean.new" || mv "$W/$p/$v/lakefile.lean.new" "$W/$p/$v/lakefile.lean"
     cp "$ROOT/lean-toolchain" "$W/$p/$v/"
-    a=; [ $v = hpl ] && a="--runtime hpl -Z allow-rt --explain"
+    a=; [ $v = hpl ] && a="--runtime leaner -Z allow-rt --explain"
     (cd "$W/$p/$v" && lake build -R "-Kargs=$a" "$exe" > build.log 2>&1) || { tail -30 "$W/$p/$v/build.log" >&2; echo "FAIL: ffi-programs: $p does not build ($v)" >&2; exit 1; }
   done
   for args in "$@"; do

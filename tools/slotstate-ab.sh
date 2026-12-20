@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -u
 D=${SS_DIR:-$HOME/lb-slotstate}; N=${N:-300000}; R=${R:-10}
-G=$(cd hpl-ship && lake query hplcc 2>/dev/null | tail -1)
-export PATH=$G/bin:$PATH LEAN_CC=$G/bin/hpl-cc
+G=$(cd hpl-ship && lake query leanercc 2>/dev/null | tail -1)
+export PATH=$G/bin:$PATH LEAN_CC=$G/bin/leaner-cc
 for v in A B; do
   leanc -O3 -DNDEBUG -c $D/$v.c -o $D/$v.o && leanc $D/$v.o -o $D/$v.exe || { echo "slotstate: $v did not build"; exit 1; }
 done

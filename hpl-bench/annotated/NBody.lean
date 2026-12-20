@@ -1,4 +1,4 @@
-import Hpl.Annot
+import Leaner.Annot
 structure Body where
   x : Float
   y : Float

@@ -3,18 +3,18 @@
 # and in results/<date>-<host>.tsv; the compilers' versions, flags and the machine's load go to results/<date>-<host>.meta.tsv.
 # usage: ./run.sh [--json] [--label=host|cpu] [--alloc] [--rt] [--build-only | --build-time] [program...] [language...]     (none named: all of them)
 #   languages: hpl lean c rust go cs haskell      builds: hpl, lean, O2 O3 (c), release (rust), go, jit jit-warm aot (cs), O2 (haskell)
-#   env: HPL=<path to the hpl binary> (default ~/workspace/high-perf-lean/.lake/build/bin/hpl)
-#        HPL_LEAN_PATH=<directory of Hpl.Annot's .olean files> (default: .lake/build/lib/lean of the repository the binary is in)
+#   env: HPL=<path to the hpl binary> (default ~/workspace/high-perf-lean/.lake/build/bin/leaner)
+#        LEANER_LEAN_PATH=<directory of Leaner.Annot's .olean files> (default: .lake/build/lib/lean of the repository the binary is in)
 #        LB_WAIT_LOAD=<n>: before the first timed run wait until the 1-minute load is under n (LB_WAIT_MAX=300 seconds at most, then exit 3)
 #        HPL_COMMIT=<what to record as hpl's version when the binary is not in a git checkout>
-#   --rt: also hpl-rt-mi and hpl-rt-hpl rows: hpl --runtime hpl --allocator mimalloc | hpl (allocs NA: no Lean allocator to count).
-#   --nonative: also hpl-nonative rows (hpl -Z disable=native,namerules), the same sources (#1296, #1297: -Z disable=native,namerules costs nothing?).
-#   hpl rows: before the first build tools/hpl-probe.sh compiles a program that imports Hpl.Annot with HPL and HPL_LEAN_PATH and exits 3 on an error or an abi.mismatch record
+#   --rt: also hpl-rt-mi and hpl-rt-hpl rows: leaner --runtime leaner --allocator mimalloc | hpl (allocs NA: no Lean allocator to count).
+#   --nonative: also hpl-nonative rows (leaner -Z disable=native,namerules), the same sources (#1296, #1297: -Z disable=native,namerules costs nothing?).
+#   hpl rows: before the first build tools/hpl-probe.sh compiles a program that imports Leaner.Annot with HPL and LEANER_LEAN_PATH and exits 3 on an error or an abi.mismatch record
 #        (a stale hpl-ship, #1317); tools/ship-hpl.sh refreshes hpl-ship from a built checkout.
 #   --mi: only the c O2-mi/O3-mi and rust mi rows of --alloc (Lean's mimalloc linked statically).
 #   --alloc: more builds of the same sources, beside the default ones: c O3-mimalloc, O3-jemalloc and rust mimalloc, jemalloc
 #        (malloc and free replaced at link time by the shared library; the build fails if the allocator is not the one running),
-#        hpl-noreuse (hpl -Z disable=reuse: no constructor reset/reuse; Lean's allocator as in hpl).
+#        hpl-noreuse (leaner -Z disable=reuse: no constructor reset/reuse; Lean's allocator as in hpl).
 #   A spec's stack_kb= is the stack limit (ulimit -s) for that program's runs; 8192 for the others.
 #   --build-time: measures the builds, not the programs: the record's build columns are filled and its run columns are NA
 #        (a run of its own, so that the builds' load is not in the programs' times). BUILD_RUNS=5 (clean builds, and rebuilds, per build).
@@ -56,10 +56,10 @@ done
 [ ${#progs[@]} -gt 0 ] || progs=($(ls -d */spec | xargs -n1 dirname))
 [ ${#langs[@]} -gt 0 ] || langs=($LANGS)
 RUNS=${RUNS:-5}; BUILD_RUNS=${BUILD_RUNS:-5}
-HPL=${HPL:-$HOME/workspace/high-perf-lean/.lake/build/bin/hpl}
+HPL=${HPL:-$HOME/workspace/high-perf-lean/.lake/build/bin/leaner}
 HPL_ROOT=${HPL_ROOT:-$(cd "$(dirname "$HPL")/../../.." 2>/dev/null && pwd)}
 [ ! -f "$(dirname "$HPL")/../tools/cc/leanc" ] || HPL_ROOT=$(cd "$(dirname "$HPL")/.." && pwd)   # hpl-ship carries the tools (tools/ship-hpl.sh)
-HPL_LEAN_PATH=${HPL_LEAN_PATH:-$HPL_ROOT/.lake/build/lib/lean}   # the Hpl.Annot library, for sources that import it
+LEANER_LEAN_PATH=${LEANER_LEAN_PATH:-$HPL_ROOT/.lake/build/lib/lean}   # the Leaner.Annot library, for sources that import it
 export LEAN_CC=$ROOT/tools/clang-cc   # Lean's bundled clang for both Lean builds; the Nix leanc would take gcc
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
 B=$ROOT/build; mkdir -p "$B" results
@@ -71,7 +71,7 @@ PIN=(); [ -z "${CPUS:-}" ] || PIN=(taskset -c "$CPUS")
 meta() { printf '%s\t%s\n' "$1" "$2" >> "$META"; }
 : > "$META"
 meta date "$(date -Is)"; meta host "$label"; meta cpu "$(sed -n 's/^model name\t: //p' /proc/cpuinfo | head -1)"
-if [[ " ${langs[*]} " == *" hpl "* ]]; then HPL=$HPL HPL_LEAN_PATH=$HPL_LEAN_PATH tools/hpl-probe.sh || exit 3; fi
+if [[ " ${langs[*]} " == *" hpl "* ]]; then HPL=$HPL LEANER_LEAN_PATH=$LEANER_LEAN_PATH tools/hpl-probe.sh || exit 3; fi
 meta load_start "$(cut -d' ' -f1-3 /proc/loadavg)"; meta runs "$RUNS"; meta pinned "${CPUS:-no}"; meta mem_limit "${LB_MEMCAP:-none}"
 meta quiet_at_start "$(awk '{print ($1 < 1.5) ? "yes" : ($1 < 2) ? "times only: load is 1.5 or more, the cache counts are not to be reported" : "no: load is 2 or more, neither times nor cache counts are to be reported"}' /proc/loadavg)"
 meta version_lean "$(lean --version 2>&1)"; meta version_leanc_clang "$("$(dirname "$(dirname "$(elan which lean)")")/bin/clang" --version | head -1)"
@@ -95,22 +95,22 @@ lean_c() { # lean_c SRC OUTBASE BACKEND [HPL-FLAGS]
   local src=$1 o=$2 be=$3
   if [ "$be" = hpl ]; then
     [ -x "$HPL" ] || { ERR="hpl binary not found at $HPL (set HPL=)"; return 1; }
-    LEAN_PATH=$HPL_LEAN_PATH "$HPL" "$src" -o "$o.c" ${4:-} > "$o.log" 2>&1 || { ERR="hpl: $(grep -m1 -i error "$o.log" | cut -c1-200)"; return 1; }
+    LEAN_PATH=$LEANER_LEAN_PATH "$HPL" "$src" -o "$o.c" ${4:-} > "$o.log" 2>&1 || { ERR="hpl: $(grep -m1 -i error "$o.log" | cut -c1-200)"; return 1; }
   else
-    (cd "$(dirname "$src")" && LEAN_PATH=$HPL_LEAN_PATH lean -c "$o.c" "$(basename "$src")") > "$o.log" 2>&1 || { ERR="lean: $(grep -m1 error "$o.log" | cut -c1-200)"; return 1; }
+    (cd "$(dirname "$src")" && LEAN_PATH=$LEANER_LEAN_PATH lean -c "$o.c" "$(basename "$src")") > "$o.log" 2>&1 || { ERR="lean: $(grep -m1 error "$o.log" | cut -c1-200)"; return 1; }
   fi
-  # hpl rows build the way a release build does (#1350): the toolchain hpl's lakefile resolves (lake query hplcc: clang, Lean's runtime as ThinLTO bitcode, release link flags);
+  # hpl rows build the way a release build does (#1350): the toolchain hpl's lakefile resolves (lake query leanercc: clang, Lean's runtime as ThinLTO bitcode, release link flags);
   # lean rows keep plain leanc. The subshell keeps its PATH and LEAN_CC away from every other row.
   if [ "$be" = hpl ]; then
-    ( G=$(cd "$HPL_ROOT" && lake query hplcc) || exit 1; export PATH=$G/bin:$PATH LEAN_CC=$G/bin/hpl-cc
-      leanc -c "$ROOT/tools/annot_stub.c" -o "$o.stub.o" 2>> "$o.log" || { ERR="tools/annot_stub.c did not compile"; return 1; }  # for sources that import Hpl.Annot
+    ( G=$(cd "$HPL_ROOT" && lake query leanercc) || exit 1; export PATH=$G/bin:$PATH LEAN_CC=$G/bin/leaner-cc
+      leanc -c "$ROOT/tools/annot_stub.c" -o "$o.stub.o" 2>> "$o.log" || { ERR="tools/annot_stub.c did not compile"; return 1; }  # for sources that import Leaner.Annot
       leanc -O3 -DNDEBUG -c "$o.c" -o "$o.o" >> "$o.log" 2>&1 && leanc "$o.o" "$o.stub.o" -o "$o" >> "$o.log" 2>&1 || { ERR="leanc: $(grep -m1 error "$o.log" | cut -c1-200)"; return 1; }
-      case "${4:-}" in *"--runtime hpl"*) exit 0 ;; esac
+      case "${4:-}" in *"--runtime leaner"*) exit 0 ;; esac
       [ -f "$B/lean_count.o" ] || leanc -O2 -c tools/lean_count.c -o "$B/lean_count.o"
       leanc "$o.o" "$o.stub.o" "$B/lean_count.o" -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_alloc_small_object_core -o "$o-count" >> "$o.log" 2>&1
     ) || return 1
   else
-    leanc -c "$ROOT/tools/annot_stub.c" -o "$o.stub.o" 2>> "$o.log" || { ERR="tools/annot_stub.c did not compile"; return 1; }  # for sources that import Hpl.Annot
+    leanc -c "$ROOT/tools/annot_stub.c" -o "$o.stub.o" 2>> "$o.log" || { ERR="tools/annot_stub.c did not compile"; return 1; }  # for sources that import Leaner.Annot
     leanc -O3 -DNDEBUG -c "$o.c" -o "$o.o" >> "$o.log" 2>&1 && leanc "$o.o" "$o.stub.o" -o "$o" >> "$o.log" 2>&1 || { ERR="leanc: $(grep -m1 error "$o.log" | cut -c1-200)"; return 1; }
     [ -f "$B/lean_count.o" ] || leanc -O2 -c tools/lean_count.c -o "$B/lean_count.o"
     leanc "$o.o" "$o.stub.o" "$B/lean_count.o" -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_alloc_small_object_core -o "$o-count" >> "$o.log" 2>&1
@@ -122,7 +122,7 @@ build_hpl()  {
   [ $nonative = 0 ] || { lean_c "$ROOT/$2/Main.lean" "$B/$1/hpl$3-nonative" hpl "-Z disable=native,namerules" && BUILDS+=("hpl$3-nonative|$B/$1/hpl$3-nonative|stderr:$B/$1/hpl$3-nonative-count|$B/$1/hpl$3-nonative"); }
   [ $rt = 0 ] || { local ra
     for ra in mi:mimalloc hpl:hpl; do
-      lean_c "$ROOT/$2/Main.lean" "$B/$1/hpl$3-rt-${ra%%:*}" hpl "--runtime hpl --allocator ${ra#*:}" || { RTREC+=("hpl$3-rt-${ra%%:*}|$(grep '^hpl: ' "$B/$1/hpl$3-rt-${ra%%:*}.log" | tail -1 | cut -c1-300)"); ERR=""; continue; }
+      lean_c "$ROOT/$2/Main.lean" "$B/$1/hpl$3-rt-${ra%%:*}" hpl "--runtime leaner --allocator ${ra#*:}" || { RTREC+=("hpl$3-rt-${ra%%:*}|$(grep '^leaner: ' "$B/$1/hpl$3-rt-${ra%%:*}.log" | tail -1 | cut -c1-300)"); ERR=""; continue; }
       BUILDS+=("hpl$3-rt-${ra%%:*}|$B/$1/hpl$3-rt-${ra%%:*}|none|$B/$1/hpl$3-rt-${ra%%:*}")
     done; }
   [ $alloc = 0 ] || { lean_c "$ROOT/$2/Main.lean" "$B/$1/hpl$3-noreuse" hpl "-Z disable=reuse" && BUILDS+=("hpl$3-noreuse|$B/$1/hpl$3-noreuse|stderr:$B/$1/hpl$3-noreuse-count|$B/$1/hpl$3-noreuse"); }
@@ -272,7 +272,7 @@ for p in "${progs[@]}"; do
   done
 done
 [ $mi = 0 ] || meta mimalloc_lean "$(tools/mimalloc-lean.sh "$B/mi" 2>&1 | tail -1) (rows c O2-mi, O3-mi and rust mi: statically linked, malloc/free overridden; allocs NA: the LD_PRELOAD counter cannot see it, the call counts are those of the c and rust rows)"
-[ $alloc = 0 ] || meta alloc_libs "$(ldd "$B"/*/c-O3-mimalloc "$B"/*/c-O3-jemalloc 2>/dev/null | grep -ohE '/nix/store/[^ ]*(mimalloc|jemalloc)[^ ]*' | sort -u | tr '\n' ' '); flags: as c O3 and rust, with -l<allocator> before libc (c: -Wl,--no-as-needed; rust: -C linker=tools/alloc-cc); hpl-noreuse: hpl -Z disable=reuse"
+[ $alloc = 0 ] || meta alloc_libs "$(ldd "$B"/*/c-O3-mimalloc "$B"/*/c-O3-jemalloc 2>/dev/null | grep -ohE '/nix/store/[^ ]*(mimalloc|jemalloc)[^ ]*' | sort -u | tr '\n' ' '); flags: as c O3 and rust, with -l<allocator> before libc (c: -Wl,--no-as-needed; rust: -C linker=tools/alloc-cc); hpl-noreuse: leaner -Z disable=reuse"
 meta load_end "$(cut -d' ' -f1-3 /proc/loadavg)"
 [ $json = 0 ] || python3 -c 'import csv,json,sys; [print(json.dumps(r)) for r in csv.DictReader(open(sys.argv[1]), delimiter="\t")]' "$OUT"
 echo "# records: ${OUT#$ROOT/}   versions, flags and load: ${META#$ROOT/}" >&2

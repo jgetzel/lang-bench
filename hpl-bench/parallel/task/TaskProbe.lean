@@ -1,4 +1,4 @@
-import HplPar
+import LeanerPar
 
 def updLoop (a : FloatArray) (i : Nat) : Nat → FloatArray
   | 0 => a
@@ -13,7 +13,7 @@ def stepTask (a b : FloatArray) : FloatArray × FloatArray :=
   let b' := upd b
   (t.get, b')
 
-def stepJoin (a b : FloatArray) : FloatArray × FloatArray := HplPar.join upd upd a b
+def stepJoin (a b : FloatArray) : FloatArray × FloatArray := LeanerPar.join upd upd a b
 
 def framesSerial : Nat → FloatArray → FloatArray → FloatArray × FloatArray
   | 0, a, b => (a, b)

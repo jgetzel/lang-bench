@@ -13,16 +13,16 @@ wall-time comparison. `hpl-bench/` holds hpl's own benchmarks and its regression
     (every ordinary run also fills build_ms, build_cpu_ms, build_stages of each row from one clean build, timed before the row's runs; LB_ROW_BUILDS=0 turns it off, =3 takes the median of 3)
     nix develop -c ./run.sh --build-only json    # then: tools/try.sh json 500000  (one run of every build: seconds, MB, sha256)
     tools/report.py results/<file>.tsv [column]  # the markdown table and geomeans (default column wall_ms)
-    tools/profile.sh nbody fn                    # hpl --profile of nbody/lean-fn: the largest site counts
+    tools/profile.sh nbody fn                    # leaner --profile of nbody/lean-fn: the largest site counts
 
-`run.sh`'s header lists the environment variables (HPL, HPL_LEAN_PATH, HPL_COMMIT, RUNS, CPUS, LB_MEM_MAX) and every column.
+`run.sh`'s header lists the environment variables (HPL, LEANER_LEAN_PATH, HPL_COMMIT, RUNS, CPUS, LB_MEM_MAX) and every column.
 Output: one TSV record per (program, language, build) on stdout and in `results/<date>-<host>.tsv`, `--json` for JSON lines;
 compiler versions, flags, CPU and load in `results/<date>-<host>.meta.tsv`. A failed build or a wrong output is a record with
 `ok=FAIL` and the reason; a missing port is `ok=GAP` with the text of `<program>/<language>.gap`.
 Everything runs in a cgroup with a memory limit (12G).
 
 Timings come from a quiet machine (load under 2, cache counters under 1.5; each record carries the load). Point the runs at a
-built hpl with `HPL=<checkout>/.lake/build/bin/hpl` (the default is `~/workspace/high-perf-lean`); `tools/ship-hpl.sh` copies a built
+built hpl with `HPL=<checkout>/.lake/build/bin/leaner` (the default is `~/workspace/high-perf-lean`); `tools/ship-hpl.sh` copies a built
 hpl into `hpl-ship/` (ignored by git) for another machine with the same Nix store paths. `HPL=... tools/walltime.sh` is the
 wall-time run behind RESULTS.md: Rust, Lean and hpl, every row of a program interleaved.
 

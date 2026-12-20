@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . bench/hplcc.sh
-lake build hpl >&2
-H=$PWD/.lake/build/bin/hpl
+lake build leaner >&2
+H=$PWD/.lake/build/bin/leaner
 OUT=$PWD/bench/profiles; mkdir -p "$OUT"
 T=$PWD/.lake/profile; mkdir -p "$T"
 cd bench/lean

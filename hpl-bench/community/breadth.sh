@@ -3,7 +3,7 @@
 set -uo pipefail
 HPLDIR=$(cd "$(dirname "$0")/../.." && pwd); BREADTH=$(cd "$(dirname "$0")/breadth" && pwd)
 [ -n "${HPL_NIX_ENV:-}" ] || exec nix develop "$HPLDIR" -c "$0" "$@"
-G=$(cd "$HPLDIR" && lake query hplcc) || exit 2; export PATH=$G/bin:$PATH LEAN_CC=$G/bin/hpl-cc
+G=$(cd "$HPLDIR" && lake query leanercc) || exit 2; export PATH=$G/bin:$PATH LEAN_CC=$G/bin/leaner-cc
 PKG=""; OUT=""; DRIVER=""; ONLY="all"; BUILD=1; PRE=0; DEPS=(); EXTC=()
 while [ $# -gt 0 ]; do case $1 in
   --out) OUT=$2; shift 2;; --dep) DEPS+=("$(cd "${2%%:*}" && pwd)$([[ $2 == *:* ]] && echo ":${2#*:}")"); shift 2;; --extern-c) EXTC+=("$(cd "$2" && pwd)"); shift 2;; --driver-import) DRIVER=$2; shift 2;; --only) ONLY=$2; shift 2;; --no-build) BUILD=0; shift;; --precompile) PRE=1; shift;;
@@ -14,8 +14,8 @@ esac; done
 NAME=$(basename "$PKG"); OUT=${OUT:-${TMPDIR:-/tmp}/breadth-$NAME}; mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 TOOLCHAIN=$(cat "$PKG/lean-toolchain")
 [ "$TOOLCHAIN" = "$(cat "$HPLDIR/lean-toolchain")" ] || echo "breadth: warning: $NAME wants $TOOLCHAIN, hpl is $(cat "$HPLDIR/lean-toolchain")" >&2
-HPLBIN=$HPLDIR/.lake/build/bin/hpl
-[ -x "$HPLBIN" ] || { echo "breadth: build hpl first: (cd $HPLDIR && lake build hpl)" >&2; exit 2; }
+HPLBIN=$HPLDIR/.lake/build/bin/leaner
+[ -x "$HPLBIN" ] || { echo "breadth: build hpl first: (cd $HPLDIR && lake build leaner)" >&2; exit 2; }
 T() { timeout "${BREADTH_TIMEOUT:-1800}" "$@"; }
 
 libs=$(cd "$PKG" && for d in */; do d=${d%/}; case $d in .*|scripts|docs|bench|test|tests) continue;; esac
@@ -45,13 +45,13 @@ gen() {
     echo "package breadth$v where"
     echo '  moreLinkArgs := #["-Wl,--gc-sections"]'; echo '  enableArtifactCache := true'; echo '  restoreAllArtifacts := true'
     if [ $v = hpl ]; then
-      echo "require hpl from \"$HPLDIR\""
-      echo 'module_data hplO : FilePath'
+      echo "require leaner from \"$HPLDIR\""
+      echo 'module_data leanerO : FilePath'
       echo 'def hplArgsOf : Lean.Name → Option (Array String)'
       for m in $(cat "$OUT/skip.txt" 2> /dev/null); do echo "  | \`$m => none"; done
       echo '  | _ => some #[]'
-      echo 'module_facet hplArgs (mod : Module) : Option (Array String) := return .pure (hplArgsOf mod.name)'
-      facet='  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]'
+      echo 'module_facet leanerArgs (mod : Module) : Option (Array String) := return .pure (hplArgsOf mod.name)'
+      facet='  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]'
     else facet=''; fi
     local i=0 c
     for c in "${EXTC[@]}"; do i=$((i+1))
@@ -105,7 +105,7 @@ echo "breadth: $NAME libs=[$(echo $libs)] programs=[$(echo $progs)]" >&2
 exes=$(for p in $progs; do echo "${p%.lean}" | tr '/.' '__'; done)
 [ -n "$DRIVER" ] && exes="$exes elabdriver"
 ( while sleep 10; do ps -eo pid=,etimes=,args= | awk -v out="$OUT/" -v lim="${BREADTH_MODULE_TIMEOUT:-900}" \
-    'index($0, "bin/hpl ") && index($0, out) && $2 > lim { print $1 }' | xargs -r kill; done ) &
+    'index($0, "bin/leaner ") && index($0, out) && $2 > lim { print $1 }' | xargs -r kill; done ) &
 WATCHDOG=$!; trap 'kill $WATCHDOG 2> /dev/null' EXIT
 if [ "$BUILD" = 1 ]; then
   tlibs=$(for t in test tests; do grep -q "^lean_lib breadthtest_$t " "$OUT/lean/lakefile.lean" && echo "breadthtest_$t"; done)
@@ -115,7 +115,7 @@ if [ "$BUILD" = 1 ]; then
   (cd "$OUT/hpl" && T lake build $(for l in $libs $(echo "$deplibs" | cut -f1) $tlibs; do echo "$l:static"; done) > "$OUT/build-hpl.log" 2>&1; T lake build $exes >> "$OUT/build-hpl.log" 2>&1; echo "hpl build exit $?" >> "$OUT/build-hpl.log")
   pass=1
   while [ $pass -lt 4 ]; do
-    grep -ohE '^✖ .*[ /][A-Za-z0-9_.]+:hplC' "$OUT"/build-hpl*.log | sed -E 's/.*[ /]([A-Za-z0-9_.]+):hplC/\1/' | sort -u > "$OUT/skip.new"
+    grep -ohE '^✖ .*[ /][A-Za-z0-9_.]+:leanerC' "$OUT"/build-hpl*.log | sed -E 's/.*[ /]([A-Za-z0-9_.]+):leanerC/\1/' | sort -u > "$OUT/skip.new"
     cmp -s "$OUT/skip.new" "$OUT/skip.txt" && break
     mv "$OUT/skip.new" "$OUT/skip.txt"; pass=$((pass + 1)); gen hpl
     (cd "$OUT/hpl" && T lake build $(for l in $libs $(echo "$deplibs" | cut -f1) $tlibs; do echo "$l:static"; done) > "$OUT/build-hpl$pass.log" 2>&1
@@ -133,10 +133,10 @@ IR=$OUT/hpl/.lake/build/ir/hpl
     case $m in *.Tactic.*|*.Linter.*|*Linter|*.Tactic) meta=meta;; esac
     if [ -f "$IR/$m.c" ]; then st=compiled; why=-
     else
-      if grep -qhE "^✖ .*[ /]$m:hplC" "$OUT"/build-hpl*.log && [ ! -f "$OUT/lean/.lake/build/lib/lean/$(echo "$m" | tr . /).olean" ]; then st=failed-in-lean-too
+      if grep -qhE "^✖ .*[ /]$m:leanerC" "$OUT"/build-hpl*.log && [ ! -f "$OUT/lean/.lake/build/lib/lean/$(echo "$m" | tr . /).olean" ]; then st=failed-in-lean-too
         why=$(grep -A4 -E "^✖ \[[0-9/]*\] (Building|Running) $m( |$)" "$OUT/build-lean.log" | grep -m1 -E '^error' | cut -c1-160 | tr '\t' ' '); why=${why:--}
-      elif grep -qhE "^✖ .*[ /]$m:hplC" "$OUT"/build-hpl*.log; then st=failed
-        why=$(grep -hA4 -E "^✖ .*[ /]$m:hplC" "$OUT"/build-hpl*.log | grep -m1 -E '^error|error\[' | sed -E 's#^.*(error\[)#\1#' | cut -c1-160 | tr '\t' ' '); why=${why:--}
+      elif grep -qhE "^✖ .*[ /]$m:leanerC" "$OUT"/build-hpl*.log; then st=failed
+        why=$(grep -hA4 -E "^✖ .*[ /]$m:leanerC" "$OUT"/build-hpl*.log | grep -m1 -E '^error|error\[' | sed -E 's#^.*(error\[)#\1#' | cut -c1-160 | tr '\t' ' '); why=${why:--}
         case $why in *"code 143"*) why="$why (the watchdog's kill: over BREADTH_MODULE_TIMEOUT=${BREADTH_MODULE_TIMEOUT:-900}s)";; *"code 137"*) why="$why (killed at the memory limit)";; esac
       else st=blocked; why="an import failed"; fi
     fi

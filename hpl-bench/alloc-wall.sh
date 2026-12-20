@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD; RUNS=${RUNS:-7}
-lake build hpl > /dev/null
+lake build leaner > /dev/null
 . bench/hplcc.sh
 OUT=${OUT:-$ROOT/.alloc-wall}; mkdir -p "$OUT"
 declare -A ARGS=([rbtree]=4200000 [nqueens]=13 [cfold]=20 [deriv]=10 [json]=500000 [binarytrees]=18)
@@ -12,7 +12,7 @@ declare -A SHA=([rbtree]=f52a268554b60f60dd84ec62ff997da7e60e39b4671189bb8ed6b5c
 progs=("$@"); [ $# -gt 0 ] || progs=(rbtree nqueens cfold deriv json binarytrees)
 for p in "${progs[@]}"; do for a in mimalloc hpl; do
   b=$OUT/$p-$a
-  LEAN_PATH=$ROOT/.lake/build/lib/lean .lake/build/bin/hpl bench/alloc-wall/$p.lean -o $b.c --runtime hpl -Z allow-rt --allocator $a > $b.log 2>&1 || { echo "alloc-wall: hpl failed on $p $a"; tail -3 $b.log; exit 1; }
+  LEAN_PATH=$ROOT/.lake/build/lib/lean .lake/build/bin/leaner bench/alloc-wall/$p.lean -o $b.c --runtime leaner -Z allow-rt --allocator $a > $b.log 2>&1 || { echo "alloc-wall: hpl failed on $p $a"; tail -3 $b.log; exit 1; }
   leanc -O3 -DNDEBUG -c $b.c -o $b.o >> $b.log 2>&1 && leanc $b.o -o $b >> $b.log 2>&1 || { echo "alloc-wall: leanc failed on $p $a"; tail -3 $b.log; exit 1; }
 done; done
 ulimit -S -s 1048576

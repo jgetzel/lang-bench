@@ -10,6 +10,6 @@ if [ ! -d "$D" ]; then
   [ -e "$D/.git" ] || { mkdir -p "$LB/.work"; git -C "$R" worktree add -q --detach "$D" "$c"; }
 fi
 D=$(cd "$D" && pwd)
-(cd "$D" && lake build hpl >&2)
+(cd "$D" && lake build leaner >&2)
 "$LB/tools/hpl-overlay.sh" "$D"
 exec "$D/bench/$script" "$@"

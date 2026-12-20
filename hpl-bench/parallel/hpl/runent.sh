@@ -2,14 +2,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 . bench/hplcc.sh
-lake build hpl >&2
+lake build leaner >&2
 REPS=${REPS:-5}; THREADS=${THREADS:-"1 4 8"}; NS=${NS:-"1000 10000 100000 1000000 4000000"}; FR=${FRAMES:-0}
 O=.lake/parbench; mkdir -p $O
 export LEAN_PATH=$PWD/$O
-lean -o $O/HplPar.olean -c $O/HplPar.c HplPar.lean
-leanc -O3 -c $O/HplPar.c -o $O/HplPar.o
-.lake/build/bin/hpl bench/parallel/hpl/ParEnt.lean -o $O/ent.c --decl integrateS --decl integrateP --decl run --decl gen --decl checksum --decl bounce --decl upd 2>/dev/null
-leanc -O3 -c $O/ent.c -o $O/ent.o; leanc $O/ent.o $O/HplPar.o -o $O/ent
+lean -o $O/LeanerPar.olean -c $O/LeanerPar.c LeanerPar.lean
+leanc -O3 -c $O/LeanerPar.c -o $O/LeanerPar.o
+.lake/build/bin/leaner bench/parallel/hpl/ParEnt.lean -o $O/ent.c --decl integrateS --decl integrateP --decl run --decl gen --decl checksum --decl bounce --decl upd 2>/dev/null
+leanc -O3 -c $O/ent.c -o $O/ent.o; leanc $O/ent.o $O/LeanerPar.o -o $O/ent
 for n in $NS; do
   FRAMES=$FR; [ "$FRAMES" -gt 0 ] || FRAMES=$((200000000 / n)); [ "$FRAMES" -ge 10 ] || FRAMES=10
   declare -A best=(); want=""

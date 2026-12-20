@@ -1,5 +1,5 @@
 module
-public import Hpl.Annot.CLayout
+public import Leaner.Annot.CLayout
 
 public section
 

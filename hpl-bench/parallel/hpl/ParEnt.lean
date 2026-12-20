@@ -1,4 +1,4 @@
-import HplPar
+import LeanerPar
 structure Entity where
   x : Float
   y : Float

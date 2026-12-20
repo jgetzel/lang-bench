@@ -4,8 +4,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 ROOT=$PWD
 . bench/hplcc.sh
-lake build hpl >&2
-H=$PWD/.lake/build/bin/hpl; export LEAN_PATH="$PWD/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}"
+lake build leaner >&2
+H=$PWD/.lake/build/bin/leaner; export LEAN_PATH="$PWD/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}"
 SRC=${SRC:-bench/annotated}; OUT=$PWD/$SRC/profiles; mkdir -p "$OUT"
 T=$PWD/.lake/profile; mkdir -p "$T"
 cd "$SRC"

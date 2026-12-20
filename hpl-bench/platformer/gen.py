@@ -13,8 +13,8 @@ cs_end = ix(r'  return h', cs)
 body = L[:host] + [L[now], ''] + L[st0:hsh - 1] + L[res - 1:run - 1] + L[fnv:cs_end + 1]
 s = '\n'.join(body)
 s = s.replace('\npublic section\n', '\nsection\n')
-s = s.replace('module\npublic import Hpl.Annot\npublic import Hpl.Annot.CLayout\nimport Hpl.Annot.NoAlloc\n',
-              'import Hpl.Annot\nimport Hpl.Annot.CLayout\nimport Hpl.Annot.NoAlloc\n' + ('' if old else 'import HplPar\n'))
+s = s.replace('module\npublic import Leaner.Annot\npublic import Leaner.Annot.CLayout\nimport Leaner.Annot.NoAlloc\n',
+              'import Leaner.Annot\nimport Leaner.Annot.CLayout\nimport Leaner.Annot.NoAlloc\n' + ('' if old else 'import LeanerPar\n'))
 bufs = '' if old else '  let mut ps := Array.replicate NP ent0\n'
 call = "update s i es" + ('' if old else ' ps')
 tup = "(s', es')" if old else "(s', es', ps')"

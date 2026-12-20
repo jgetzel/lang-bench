@@ -5,12 +5,12 @@ cd "$(dirname "$0")"
 json=0; [ "${1:-}" = "--json" ] && { json=1; shift; }
 n=${1:-10000000}
 . ../../bench/hplcc.sh
-(cd ../.. && lake build hpl) >&2
+(cd ../.. && lake build leaner) >&2
 T=../../.lake/iobench; mkdir -p "$T"
 DECLS="--decl kernel --decl gen"
 leanc -O3 -c ffi.c -o "$T/ffi.o"
 lean -c "$T/lean.c" IoBench.lean
-../../.lake/build/bin/hpl IoBench.lean -o "$T/hpl.c" $DECLS
+../../.lake/build/bin/leaner IoBench.lean -o "$T/hpl.c" $DECLS
 for v in lean hpl; do leanc -O3 -c "$T/$v.c" -o "$T/$v.o"; leanc "$T/$v.o" "$T/ffi.o" -o "$T/$v"; done
 (cd ../rust && cargo build --release --bin ioloop) >&2
 ck0=""

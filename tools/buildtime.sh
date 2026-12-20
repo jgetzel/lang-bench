@@ -13,7 +13,7 @@
 #   tools/annot_stub.c for lean and hpl. Kept in the times: process start-up of every tool. dotnet runs with
 #   --disable-build-servers (a compiler server that outlives the build is not in the process tree), so it is slower than in an editor.
 # build_stages: `stage=ms;...`, the median wall time of each stage (for hpl and lean: the compiler, clang (leanc -c), link), then
-#   hpl.<phase>=ms, the median of each line of `hpl -Z timings` over the timed runs (frontend is Lean's elaboration of the module
+#   hpl.<phase>=ms, the median of each line of `leaner -Z timings` over the timed runs (frontend is Lean's elaboration of the module
 #   inside hpl), and lean.compile, lean.emitc, lean.import: sums of the profiler's cumulative times of one more run of lean
 #   that is not timed (-Dprofiler=true).
 bt_run() { # bt_run KIND RUN: every stage of S in $D, one line each in $D.raw; 1 when a stage fails ($D.log has its output)
@@ -26,8 +26,8 @@ bt_run() { # bt_run KIND RUN: every stage of S in $D, one line each in $D.raw; 1
 buildtime() {
   local l=$1 name=$2 src=$ROOT/$3 D=$B/bt S=() edit="" i
   local cc="clang|leanc -O3 -DNDEBUG -c x.c -o x.o" ld="link|leanc x.o stub.o -o out"
-  local rtf=""; case $name in *-rt-mi) rtf="--runtime hpl --allocator mimalloc" ;; *-rt-hpl) rtf="--runtime hpl --allocator hpl" ;; esac
-  local hpl="LEAN_PATH=$HPL_LEAN_PATH $HPL src/Main.lean -o x.c $rtf" lean="cd src && LEAN_PATH=$HPL_LEAN_PATH lean"
+  local rtf=""; case $name in *-rt-mi) rtf="--runtime leaner --allocator mimalloc" ;; *-rt-hpl) rtf="--runtime leaner --allocator leaner" ;; esac
+  local hpl="LEAN_PATH=$LEANER_LEAN_PATH $HPL src/Main.lean -o x.c $rtf" lean="cd src && LEAN_PATH=$LEANER_LEAN_PATH lean"
   BT=$NA5
   case $l-$name in
     c-*) S=("clang|clang -$name src/main.c -o out -lm") ;;
@@ -39,7 +39,7 @@ buildtime() {
     cs-aot) S=("dotnet|dotnet publish p/p.csproj -c Release -o out --no-restore --disable-build-servers") ;;&
     cs-jit|cs-aot) edit='Main.cs|class LbRebuild { public const int lbRebuild = 0; }' ;;
     lean-*) S=("lean|$lean -c ../x.c Main.lean" "$cc" "$ld") ;;
-    hpl-*) S=("hpl|$hpl -Z timings 2>> $D.timings" "$cc" "$ld") ;;
+    hpl-*) S=("hpl|$leaner -Z timings 2>> $D.timings" "$cc" "$ld") ;;
     *) return ;;
   esac
   : > "$D.raw"; : > "$D.prof"; : > "$D.timings"
@@ -58,7 +58,7 @@ buildtime() {
   done
   case $l in
     hpl) sed -n 's/^time\t\(.*\)\t\(.*\)/detail 0 hpl.\1 \2 0 0/p' "$D.timings" >> "$D.raw" ;;
-    lean) (eval "cd $D/src && LEAN_PATH=$HPL_LEAN_PATH lean -Dprofiler=true -Dprofiler.threshold=100000 -c ../x.c Main.lean" > "$D.prof" 2>&1) ;;
+    lean) (eval "cd $D/src && LEAN_PATH=$LEANER_LEAN_PATH lean -Dprofiler=true -Dprofiler.threshold=100000 -c ../x.c Main.lean" > "$D.prof" 2>&1) ;;
   esac
   BT=$(python3 "$ROOT/tools/buildtime.py" "$D.raw" "$D.prof")
 }

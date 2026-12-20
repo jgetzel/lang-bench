@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 . ../bench/hplcc.sh
-N=${N:-3}; ROOT=$(cd .. && pwd); HPL=$ROOT/.lake/build/bin/hpl
-( cd "$ROOT" && lake build hpl >&2 )
+N=${N:-3}; ROOT=$(cd .. && pwd); HPL=$ROOT/.lake/build/bin/leaner
+( cd "$ROOT" && lake build leaner >&2 )
 ( cd lean && lake build >&2 ); ( cd hpl && lake build >&2 ); ( cd real/hpl && lake build >&2 )
 INC=$(cd hpl && lean --print-prefix)/include
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT

@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . bench/hplcc.sh
-lake build hpl >&2
-H=$PWD/.lake/build/bin/hpl; T=$PWD/.lake/rcprofile; mkdir -p "$T"
+lake build leaner >&2
+H=$PWD/.lake/build/bin/leaner; T=$PWD/.lake/rcprofile; mkdir -p "$T"
 cd bench/lean
 SPECS="nbody:NBody:1000 parser:Parser:1000 sha256:Sha256:4096 hashmap:HashMapBench:1000 matmul:Matmul:64 qsort:QSort:10000
 binarytrees:BinaryTrees:10 spectral:SpectralNorm:100 persistent:PersistentTree:20000 tokenizer:Tokenizer:20000 prefix:Prefix:100000

@@ -3,15 +3,15 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 . bench/hplcc.sh
-lake build hpl HplSimd >&2
+lake build leaner LeanerSimd >&2
 O=.lake/simdbench; rm -rf $O; mkdir -p $O
 export LEAN_PATH=$PWD/$O
 N=${N:-5}; M=${MARCH:-}
-lean -o $O/HplSimd.olean -c $O/HplSimd.c HplSimd.lean
-leanc -O3 $M -c $O/HplSimd.c -o $O/HplSimd.o
+lean -o $O/LeanerSimd.olean -c $O/LeanerSimd.c LeanerSimd.lean
+leanc -O3 $M -c $O/LeanerSimd.c -o $O/LeanerSimd.o
 lean -c $O/ref.c bench/simd/Simd.lean
-.lake/build/bin/hpl bench/simd/Simd.lean -o $O/hpl.c --decl dot --decl matmul 2>/dev/null
-for v in ref hpl; do leanc -O3 $M -c $O/$v.c -o $O/$v.o; leanc $O/$v.o $O/HplSimd.o -o $O/$v; done
+.lake/build/bin/leaner bench/simd/Simd.lean -o $O/hpl.c --decl dot --decl matmul 2>/dev/null
+for v in ref hpl; do leanc -O3 $M -c $O/$v.c -o $O/$v.o; leanc $O/$v.o $O/LeanerSimd.o -o $O/$v; done
 rustc -O ${M:+-C target-cpu=native} bench/simd/simd.rs -o $O/rust 2>&1 | head
 for spec in dot:1048576 matmul:512; do
   k=${spec%%:*}; n=${spec##*:}; sum=""

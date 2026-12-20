@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . bench/hplcc.sh
-lake build hpl >&2
-H=$PWD/.lake/build/bin/hpl
+lake build leaner >&2
+H=$PWD/.lake/build/bin/leaner
 mkdir -p bench/reports
 cd bench/lean
 r() { m=$1; shift; "$H" "$m.lean" --report "$@" > "../reports/$m.txt"; echo "$m: $(grep -c ' site ' ../reports/$m.txt) sites"; }

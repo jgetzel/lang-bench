@@ -26,10 +26,10 @@ open(os.path.join(out, 'Natural.lean'), 'w').write(s)
 PY
 [ "${1:-}" != --list ] || exit 0
 [ -x "$T/hand-hpl" ] && [ -f "$T/count.o" ] || { echo "ablate: run bench/fgame/run.sh first (it builds .lake/fgame)" >&2; exit 2; }
-{ lake -q build hpl >/dev/null 2>&1 || lake build hpl >&2; }
+{ lake -q build hpl >/dev/null 2>&1 || lake build leaner >&2; }
 export LEAN_PATH=$ROOT/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}
 cp lean-toolchain "$D/"
-(cd "$D" && "$ROOT"/.lake/build/bin/hpl Natural.lean -o n.c --strict -Z allow-boxed ${HPLFLAGS:-} 2>n.log) \
+(cd "$D" && "$ROOT"/.lake/build/bin/leaner Natural.lean -o n.c --strict -Z allow-boxed ${HPLFLAGS:-} 2>n.log) \
   || { grep -v ': note:' "$D/n.log" >&2; echo "ablate: hpl refused $D/Natural.lean" >&2; exit 1; }
 leanc -O3 -DNDEBUG -c "$D/n.c" -o "$D/n.o"
 leanc "$D/n.o" "$T/stub.o" -o "$D/n"

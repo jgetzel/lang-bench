@@ -3,7 +3,7 @@
 set -euo pipefail
 json=0; for a in "$@"; do case $a in --json) json=1;; *) echo "share: unknown argument $a (usage: [--json])" >&2; exit 2;; esac; done
 R=$(cd "$(dirname "$0")/../.." && pwd); . "$R/bench/hplcc.sh"; export LEAN_PATH=$R/.lake/build/lib/lean
-[ -n "${NOBUILD:-}" ] || (cd "$R" && { lake -q build hpl >/dev/null 2>&1 || lake build hpl >&2; })
+[ -n "${NOBUILD:-}" ] || (cd "$R" && { lake -q build hpl >/dev/null 2>&1 || lake build leaner >&2; })
 if [ -z "${MIMALLOC:-}" ]; then
   MIMALLOC=$(nix build --inputs-from "$R" --no-link --print-out-paths nixpkgs#mimalloc nixpkgs#mimalloc.dev | tr '\n' ' ')
 fi
@@ -40,7 +40,7 @@ for prog in $progs; do
   d=$T/$prog; mkdir -p "$d"; src=$(ls "$SH/$prog"/*.lean)
   cp "$R/lean-toolchain" "$d"
   lean -c "$d/lean.c" "$src"
-  "$R/.lake/build/bin/hpl" "$src" -o "$d/hpl.c" ${HPLARGS:-} 2>"$d/hpl.log" || { grep -v ': note:' "$d/hpl.log" >&2; exit 1; }
+  "$R/.lake/build/bin/leaner" "$src" -o "$d/hpl.c" ${HPLARGS:-} 2>"$d/hpl.log" || { grep -v ': note:' "$d/hpl.log" >&2; exit 1; }
   for b in lean hpl; do
     leanc -O3 -DNDEBUG -c "$d/$b.c" -o "$d/$b.o"
     leanc "$d/$b.o" -o "$d/$b"; leanc "$d/$b.o" "$T/count.o" $W_LIBC $W_MI $W_LEAN -o "$d/$b-count"

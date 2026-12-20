@@ -6,14 +6,14 @@ package hplBenchAnnotated where
   restoreAllArtifacts := true
   srcDir := "."
 
-def hplConfig : Lean.NameMap String :=
+def leanerConfig : Lean.NameMap String :=
   [(`build, get_config? build), (`opt, get_config? opt), (`selfopt, get_config? selfopt), (`symbols, get_config? symbols),
    (`args, get_config? args), (`split, get_config? split), (`passcache, get_config? passcache), (`cc, get_config? cc), (`lto, get_config? lto),
    (`leanrt, get_config? leanrt), (`ld, get_config? ld), (`relr, get_config? relr), (`pie, get_config? pie), (`cflags, get_config? cflags)].foldl
     (fun m (k, v) => match v with | some v => m.insert k v | none => m) {}
 
-require hpl from "../.." with hplConfig
-module_data hplO : FilePath
+require leaner from "../.." with leanerConfig
+module_data leanerO : FilePath
 
 def hplKernels : Lean.Name → Option (Array String)
   | `NBody => some #["--decl", "advance", "--decl", "energy", "--decl", "offsetMomentum"]
@@ -35,70 +35,70 @@ def hplKernels : Lean.Name → Option (Array String)
 def hplArgsOf (m : Lean.Name) : Option (Array String) :=
   if (get_config? kernels).isSome then hplKernels m else some #[]
 
-module_facet hplArgs (mod : Module) : Option (Array String) := return .pure (hplArgsOf mod.name)
+module_facet leanerArgs (mod : Module) : Option (Array String) := return .pure (hplArgsOf mod.name)
 
 @[default_target]
 lean_exe nbody where
   root := `NBody
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 @[default_target]
 lean_exe parser where
   root := `Parser
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 @[default_target]
 lean_exe sha256 where
   root := `Sha256
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 @[default_target]
 lean_exe hashmap where
   root := `HashMapBench
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 @[default_target]
 lean_exe matmul where
   root := `Matmul
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 
 @[default_target]
 lean_exe qsort where
   root := `QSort
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 @[default_target]
 lean_exe binarytrees where
   root := `BinaryTrees
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 @[default_target]
 lean_exe spectral where
   root := `SpectralNorm
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 @[default_target]
 lean_exe persistent where
   root := `PersistentTree
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 @[default_target]
 lean_exe tokenizer where
   root := `Tokenizer
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 @[default_target]
 lean_exe «prefix» where
   root := `Prefix
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 @[default_target]
 lean_exe pipeline where
   root := `Pipeline
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
 
 @[default_target]
 lean_exe zipdot where
   root := `ZipDot
-  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `hplO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]
+  nativeFacets := fun _ => #[(⟨Module.facetKind ++ `leanerO, FamilyOut.fam_eq⟩ : ModuleFacet FilePath)]

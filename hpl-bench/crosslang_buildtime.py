@@ -4,7 +4,7 @@ import os, resource, shutil, subprocess, sys, tempfile, time
 N = int(os.environ.get("N", "3"))
 LB = os.environ.get("LB", os.path.expanduser("~/workspace/lang-bench"))
 HPL = os.environ["HPL"]
-HPL_LEAN_PATH = os.environ["HPL_LEAN_PATH"]
+LEANER_LEAN_PATH = os.environ["LEANER_LEAN_PATH"]
 WAIT = float(os.environ.get("LB_WAIT_LOAD", "1.3"))
 os.environ.setdefault("ELAN_TOOLCHAIN", open(LB + "/lean-toolchain").read().strip())
 SCR = tempfile.mkdtemp(prefix="xlbt.")
@@ -42,7 +42,7 @@ def run_stage(cmd, cwd):
 
 
 def stages(cfg, D):
-    lp = "LEAN_PATH=%s" % HPL_LEAN_PATH
+    lp = "LEAN_PATH=%s" % LEANER_LEAN_PATH
     if cfg == "c-O2":
         return [("cc", "clang -O2 src/main.c -o out -lm")]
     if cfg == "rust-release":

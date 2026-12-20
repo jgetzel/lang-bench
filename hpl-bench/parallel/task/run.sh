@@ -6,19 +6,19 @@ N=${1:-100000}; F1=${F1:-100}; F2=${F2:-300}; THREADS=${THREADS:-0 1 2}
 T=$ROOT/.lake/partask; P=$ROOT/bench/parallel/task
 export LEAN_PATH=$ROOT/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}
 if [ -z "${NOBUILD:-}" ]; then
-  (lake -q build hpl HplPar >/dev/null 2>&1 || lake build hpl HplPar >&2)
+  (lake -q build hpl LeanerPar >/dev/null 2>&1 || lake build leaner LeanerPar >&2)
   mkdir -p "$T"
   leanc -c tests/shared/annot_stub.c -o "$T/stub.o"
   leanc -O2 -c "$P/count.c" -o "$T/count.o"
-  leanc -O3 -DNDEBUG -c .lake/build/ir/HplPar.c -o "$T/HplPar.o"
+  leanc -O3 -DNDEBUG -c .lake/build/ir/LeanerPar.c -o "$T/LeanerPar.o"
   lean -c "$T/lean.c" "$P/TaskProbe.lean"
-  .lake/build/bin/hpl "$P/TaskProbe.lean" -o "$T/hpl.c" -Z allow-boxed 2>"$T/hpl.log" || { grep -v ': note:' "$T/hpl.log" >&2; echo "partask: hpl refused TaskProbe.lean" >&2; exit 1; }
+  .lake/build/bin/leaner "$P/TaskProbe.lean" -o "$T/hpl.c" -Z allow-boxed 2>"$T/hpl.log" || { grep -v ': note:' "$T/hpl.log" >&2; echo "partask: hpl refused TaskProbe.lean" >&2; exit 1; }
   grep -q '^static [a-z0-9_]* hpl_par_[A-Za-z0-9_]*stepJoin' "$T/hpl.c" || { echo "partask: no join driver for stepJoin in $T/hpl.c" >&2; exit 1; }
   W=(-Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_copy_sarray -Wl,--wrap=lean_copy_sarray_nonlinear)
   for b in lean hpl; do
     leanc -O3 -DNDEBUG -c "$T/$b.c" -o "$T/$b.o" 2>/dev/null
-    leanc "$T/$b.o" "$T/stub.o" "$T/HplPar.o" -o "$T/$b"
-    leanc "$T/$b.o" "$T/stub.o" "$T/HplPar.o" "$T/count.o" "${W[@]}" -o "$T/$b-count"
+    leanc "$T/$b.o" "$T/stub.o" "$T/LeanerPar.o" -o "$T/$b"
+    leanc "$T/$b.o" "$T/stub.o" "$T/LeanerPar.o" "$T/count.o" "${W[@]}" -o "$T/$b-count"
   done
 fi
 instr() { perf stat -x, -e instructions:u "$@" 2>&1 >/dev/null | sed -n 's/^\([0-9]*\),.*instructions.*/\1/p'; }

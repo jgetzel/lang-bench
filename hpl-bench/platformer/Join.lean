@@ -1,7 +1,7 @@
-import Hpl.Annot
-import Hpl.Annot.CLayout
-import Hpl.Annot.NoAlloc
-import HplPar
+import Leaner.Annot
+import Leaner.Annot.CLayout
+import Leaner.Annot.NoAlloc
+import LeanerPar
 
 section
 
@@ -256,7 +256,7 @@ def update (s : St) (input : UInt32) (es ps : Array Ent) : St × Array Ent × Ar
   let cy := s.py + PH * 0.5
   let (s, ps) := if s.coins > c0 then burst s ps 8 cx cy 260.0 260.0 0.6 7 else (s, ps)
   let (s, ps) := if s.deaths > d0 then burst s ps 24 cx cy 500.0 500.0 0.8 9 else (s, ps)
-  let (ps, (rng, es)) := HplPar.join particles (fun (es, r) => stress r es) ps (es, s.rng)
+  let (ps, (rng, es)) := LeanerPar.join particles (fun (es, r) => stress r es) ps (es, s.rng)
   ({ s with rng := rng, shake := s.shake * 0.93, tick := s.tick + 1 }, es, ps)
 
 def updateOne (s : St) (input : UInt32) (es : Array Ent) : St × Array Ent :=

@@ -3,9 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 json=0; [ "${1:-}" = --json ] && { json=1; shift; }
-HPL=$(realpath "${1:-.lake/build/bin/hpl}"); R=${R:-7}
+HPL=$(realpath "${1:-.lake/build/bin/leaner}"); R=${R:-7}
 . bench/hplcc.sh
-[ -x "$HPL" ] || { echo "soa: no hpl binary at $HPL; run lake build hpl first" >&2; exit 2; }
+[ -x "$HPL" ] || { echo "soa: no hpl binary at $HPL; run lake build leaner first" >&2; exit 2; }
 (cd bench/rust && cargo build --release -q --bin nbody) >&2
 T=$PWD/.lake/soa; rm -rf "$T"; mkdir -p "$T"
 SPECS=("nbody:5000000:bench/lean:NBody" "particles:200:bench/soa:Particles")

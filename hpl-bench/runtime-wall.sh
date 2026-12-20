@@ -2,15 +2,15 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD; RUNS=${RUNS:-7}
-FLAGS_A=${FLAGS_A-}; FLAGS_B=${FLAGS_B-"--runtime hpl"}; NAME_A=${NAME_A:-lean}; NAME_B=${NAME_B:-hpl}
-lake build hpl > /dev/null || { echo "runtime-wall: lake build hpl failed"; exit 1; }
+FLAGS_A=${FLAGS_A-}; FLAGS_B=${FLAGS_B-"--runtime leaner"}; NAME_A=${NAME_A:-lean}; NAME_B=${NAME_B:-hpl}
+lake build leaner > /dev/null || { echo "runtime-wall: lake build leaner failed"; exit 1; }
 . bench/hplcc.sh
 OUT=${OUT:-$ROOT/.runtime-wall}; mkdir -p "$OUT"
 progs=("$@"); [ $# -gt 0 ] || progs=($(ls -d bench/runtime-wall/*/ | xargs -n1 basename))
 med() { sort -n "$1" | sed -n "$(( (RUNS + 1) / 2 ))p"; }
 build() {
   local p=$1 b=$3
-  LEAN_PATH=$ROOT/.lake/build/lib/lean .lake/build/bin/hpl bench/runtime-wall/$p/Main.lean -o $b.c $2 > $b.log 2>&1 || return 1
+  LEAN_PATH=$ROOT/.lake/build/lib/lean .lake/build/bin/leaner bench/runtime-wall/$p/Main.lean -o $b.c $2 > $b.log 2>&1 || return 1
   leanc -c bench/runtime-wall/annot_stub.c -o $b.stub.o >> $b.log 2>&1 || return 1
   leanc -O3 -DNDEBUG -c $b.c -o $b.o >> $b.log 2>&1 && leanc $b.o $b.stub.o -o $b >> $b.log 2>&1
 }
@@ -23,11 +23,11 @@ for p in "${progs[@]}"; do
   for v in A B; do
     eval "fl=\$FLAGS_$v; nm=\$NAME_$v"
     if build $p "$fl" $OUT/$p-$nm; then al=no; else
-      case "$fl" in *"--runtime hpl"*) al=yes; build $p "$fl -Z allow-rt" $OUT/$p-$nm || al=FAIL;; *) al=FAIL;; esac
+      case "$fl" in *"--runtime leaner"*) al=yes; build $p "$fl -Z allow-rt" $OUT/$p-$nm || al=FAIL;; *) al=FAIL;; esac
     fi
     [ "$al" != FAIL ] || { echo "runtime-wall prog=$p rt=$nm build=FAIL: $(grep -m1 "error:" $OUT/$p-$nm.log | cut -c1-200)"; continue 2; }
     n=$(grep -oE '^rt n=[0-9]+' $OUT/$p-$nm.log | head -1 | cut -d= -f2)
-    case "$fl" in *"--runtime hpl"*) eval "allow_$v=$al; rtn_$v=${n:-0}";; esac
+    case "$fl" in *"--runtime leaner"*) eval "allow_$v=$al; rtn_$v=${n:-0}";; esac
   done
   ( cd $d; ulimit -S -s $stack
     for v in A B; do eval "nm=\$NAME_$v"

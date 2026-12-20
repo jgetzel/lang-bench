@@ -32,7 +32,7 @@ declare -A HPL_BUILD_ARGS=([game/hpl]=-R [community/hpl]='cjson batdata parsercs
 [ -n "${NOBUILD:-}" ] || for p in "${HPL_PROJECTS[@]}"; do (cd "$p" && lake build ${HPL_BUILD_ARGS[$p]:-}) >&2; done
 [ -n "${NOBUILD:-}" ] || for p in Csv Json Interp; do
   w=$PWD/../.lake/whole; mkdir -p "$w"
-  (cd real/lean && ../../../.lake/build/bin/hpl $p.lean -o "$w/$p.c" 2> "$w/$p.log") && leanc -O3 -DNDEBUG -c "$w/$p.c" -o "$w/$p.o" && leanc "$w/$p.o" -o "$w/whole_${p,,}" \
+  (cd real/lean && ../../../.lake/build/bin/leaner $p.lean -o "$w/$p.c" 2> "$w/$p.log") && leanc -O3 -DNDEBUG -c "$w/$p.c" -o "$w/$p.o" && leanc "$w/$p.o" -o "$w/whole_${p,,}" \
     || { echo "gate: the whole build of bench/real/lean/$p.lean failed; see .lake/whole/$p.log" >&2; exit 2; }
 done
 CPU=${CPU:-$(taskset -pc $$ | sed 's/.*: //; s/.*[,-]//')}

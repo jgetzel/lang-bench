@@ -9,9 +9,9 @@ OPS=${OPS:-add mul div}
 for m in $MODES; do
   case $m in
     lean) lean -c "$D/$m.c" bench/bignum/BnOps.lean ;;
-    runtime) .lake/build/bin/hpl bench/bignum/BnOps.lean -o "$D/$m.c" 2> "$D/$m.err" ;;
-    bnlean) .lake/build/bin/hpl bench/bignum/BnOps.lean -o "$D/$m.c" -Z bignum=lean 2> "$D/$m.err" ;;
-    bngmp) .lake/build/bin/hpl bench/bignum/BnOps.lean -o "$D/$m.c" -Z bignum=gmp 2> "$D/$m.err" ;;
+    runtime) .lake/build/bin/leaner bench/bignum/BnOps.lean -o "$D/$m.c" 2> "$D/$m.err" ;;
+    bnlean) .lake/build/bin/leaner bench/bignum/BnOps.lean -o "$D/$m.c" -Z bignum=lean 2> "$D/$m.err" ;;
+    bngmp) .lake/build/bin/leaner bench/bignum/BnOps.lean -o "$D/$m.c" -Z bignum=gmp 2> "$D/$m.err" ;;
   esac
   leanc -O3 -c "$D/$m.c" -o "$D/$m.o" && leanc "$D/$m.o" -o "$D/$m"
 done

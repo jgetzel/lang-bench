@@ -1,4 +1,4 @@
-import Hpl.Annot
+import Leaner.Annot
 structure Token where
   kind : UInt8
   start : Nat

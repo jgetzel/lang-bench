@@ -5,12 +5,12 @@ cd "$(dirname "$0")/../.."; ROOT=$PWD; . bench/hplcc.sh
 v=${1:-natural}; K=${2:-1000}; N=${3:-200}
 case $v in hand) src=Hand.lean;; natural) src=Natural.lean;; *) echo "usage: $0 [hand|natural] [K STEPS]" >&2; exit 2;; esac
 src=${SRC:-$ROOT/bench/fgame/$src}
-{ lake -q build hpl >/dev/null 2>&1 || lake build hpl >&2; }
+{ lake -q build hpl >/dev/null 2>&1 || lake build leaner >&2; }
 export LEAN_PATH=$ROOT/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}
 T=$ROOT/.lake/fgame-profile; mkdir -p "$T" bench/profiles
 out=$ROOT/bench/profiles/fgame-$v.jsonl; [ -z "${SRC:-}" ] || out=$T/profile.jsonl
-(cd "$(dirname "$src")" && "$ROOT"/.lake/build/bin/hpl "$(basename "$src")" -o "$T/p.c" --strict --profile ${HPLFLAGS:-} 2>"$T/hpl.log") \
-  || { grep -v ': note:' "$T/hpl.log" >&2; echo "fgame: hpl --profile refused $src" >&2; exit 1; }
+(cd "$(dirname "$src")" && "$ROOT"/.lake/build/bin/leaner "$(basename "$src")" -o "$T/p.c" --strict --profile ${HPLFLAGS:-} 2>"$T/hpl.log") \
+  || { grep -v ': note:' "$T/hpl.log" >&2; echo "fgame: leaner --profile refused $src" >&2; exit 1; }
 leanc -c tests/shared/annot_stub.c -o "$T/stub.o"
 leanc -O3 -DNDEBUG -DHPL_PROFILE_WRAP -c "$T/p.c" -o "$T/p.o"
 leanc "$T/p.o" "$T/stub.o" -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_alloc_object -o "$T/p"

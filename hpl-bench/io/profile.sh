@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 . ../../bench/hplcc.sh
-[ -n "${HPL:-}" ] || (cd ../.. && lake build hpl) >&2
-H=${HPL:-../../.lake/build/bin/hpl}
+[ -n "${HPL:-}" ] || (cd ../.. && lake build leaner) >&2
+H=${HPL:-../../.lake/build/bin/leaner}
 OUT=${OUT:-../profiles/io.jsonl}
 T=../../.lake/profile; mkdir -p "$T"
 "$H" IoBench.lean -o "$T/io.c" --profile --decl kernel --decl gen

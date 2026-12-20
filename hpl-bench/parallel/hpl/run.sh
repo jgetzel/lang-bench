@@ -3,22 +3,22 @@ set -euo pipefail
 cd "$(dirname "$0")/../../.."
 . bench/hplcc.sh
 [ -z "${INSTR:-}" ] || . bench/hwc.sh
-lake build hpl >&2
+lake build leaner >&2
 REPS=${REPS:-5}; THREADS=${THREADS:-"1 2 4 8 16"}
 O=.lake/parbench; rm -rf $O; mkdir -p $O
 export LEAN_PATH=$PWD/$O
-lean -o $O/HplPar.olean -c $O/HplPar.c HplPar.lean
-leanc -O3 -c $O/HplPar.c -o $O/HplPar.o
+lean -o $O/LeanerPar.olean -c $O/LeanerPar.c LeanerPar.lean
+leanc -O3 -c $O/LeanerPar.c -o $O/LeanerPar.o
 lean -c $O/ref.c bench/parallel/hpl/ParHpl.lean
-.lake/build/bin/hpl bench/parallel/hpl/ParHpl.lean -o $O/hpl.c --decl matmul --decl mapHeavy 2>/dev/null
-for v in ref hpl; do leanc -O3 -c $O/$v.c -o $O/$v.o; leanc $O/$v.o $O/HplPar.o -o $O/$v; done
-.lake/build/bin/hpl bench/parallel/hpl/ParHpl.lean -o $O/hplm.c --decl matmul --decl mapHeavy --decl main 2>$O/hplm.log \
+.lake/build/bin/leaner bench/parallel/hpl/ParHpl.lean -o $O/hpl.c --decl matmul --decl mapHeavy 2>/dev/null
+for v in ref hpl; do leanc -O3 -c $O/$v.c -o $O/$v.o; leanc $O/$v.o $O/LeanerPar.o -o $O/$v; done
+.lake/build/bin/leaner bench/parallel/hpl/ParHpl.lean -o $O/hplm.c --decl matmul --decl mapHeavy --decl main 2>$O/hplm.log \
   || { grep -v ': note:' $O/hplm.log >&2; echo "par: hpl refused ParHpl (with main)" >&2; exit 1; }
-leanc -O3 -DNDEBUG -c $O/hplm.c -o $O/hplm.o; leanc $O/hplm.o $O/HplPar.o -o $O/hplm
+leanc -O3 -DNDEBUG -c $O/hplm.c -o $O/hplm.o; leanc $O/hplm.o $O/LeanerPar.o -o $O/hplm
 for t in $THREADS; do
-  .lake/build/bin/hpl bench/parallel/hpl/ParHpl.lean -o $O/hplrt$t.c --decl matmul --decl mapHeavy --decl main --runtime hpl -Z allow-rt \
-    --threads $((t - 1)) 2>$O/hplrt$t.log || { grep -v ': note:' $O/hplrt$t.log >&2; echo "par: hpl --runtime hpl refused ParHpl" >&2; exit 1; }
-  leanc -O3 -DNDEBUG -c $O/hplrt$t.c -o $O/hplrt$t.o; leanc $O/hplrt$t.o $O/HplPar.o -o $O/hplrt$t
+  .lake/build/bin/leaner bench/parallel/hpl/ParHpl.lean -o $O/hplrt$t.c --decl matmul --decl mapHeavy --decl main --runtime leaner -Z allow-rt \
+    --threads $((t - 1)) 2>$O/hplrt$t.log || { grep -v ': note:' $O/hplrt$t.log >&2; echo "par: leaner --runtime leaner refused ParHpl" >&2; exit 1; }
+  leanc -O3 -DNDEBUG -c $O/hplrt$t.c -o $O/hplrt$t.o; leanc $O/hplrt$t.o $O/LeanerPar.o -o $O/hplrt$t
 done
 run() {
   case $1 in hpl|hplm) echo env HPL_THREADS=$2 LEAN_NUM_THREADS=$2 $O/$1 $3;; hplrt) echo $O/hplrt$2 $3;; c) echo $O/c $3 $2;; esac

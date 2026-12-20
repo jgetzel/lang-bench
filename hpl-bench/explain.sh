@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . bench/hplcc.sh
-lake build hpl >&2
-H=$PWD/.lake/build/bin/hpl
+lake build leaner >&2
+H=$PWD/.lake/build/bin/leaner
 mkdir -p bench/reports/explain
 cd bench/lean
 for m in BinaryTrees HashMapBench Matmul NBody Parser PersistentTree Prefix QSort Sha256 SpectralNorm Tokenizer; do

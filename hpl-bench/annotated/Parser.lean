@@ -1,4 +1,4 @@
-import Hpl.Annot
+import Leaner.Annot
 @[noinline] def gen (n : Nat) (seed : UInt64) : unique ByteArray := Id.run do
   let mut buf := ByteArray.emptyWithCapacity (n * 10)
   let mut s := seed

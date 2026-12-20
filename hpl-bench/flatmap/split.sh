@@ -3,8 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."; R=$PWD
 . bench/hplcc.sh
-lake build hpl >&2
-HPL=$R/.lake/build/bin/hpl; P=$R/bench/flatmap/lean/parts
+lake build leaner >&2
+HPL=$R/.lake/build/bin/leaner; P=$R/bench/flatmap/lean/parts
 CPU=${CPU:-$(taskset -pc $$ | sed 's/.*: //; s/.*[,-]//')}
 THRESH=${THRESH-0 20 36}
 TWO="two-abi two-copies two-hpli two-rule $(printf 'two-rule-t%s ' $THRESH)"

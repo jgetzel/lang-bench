@@ -5,20 +5,20 @@ cd "$(dirname "$0")/../.."; ROOT=$PWD; . bench/hplcc.sh; . bench/hwc.sh
 N=${1:-3000}; R=${R:-7}; F1=${F1:-300}; F2=${F2:-900}; KS=${KS:-1000 10000 100000}; THREADS=${THREADS:-1 2 4}
 T=$ROOT/.lake/platpar; P=$ROOT/bench/platformer
 if [ -z "${NOBUILD:-}" ]; then
-  (lake -q build hpl HplPar >/dev/null 2>&1 || lake build hpl HplPar >&2)
+  (lake -q build hpl LeanerPar >/dev/null 2>&1 || lake build leaner LeanerPar >&2)
   export LEAN_PATH=$ROOT/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}
   mkdir -p "$T"
   leanc -c tests/shared/annot_stub.c -o "$T/stub.o"
   leanc -O2 -c bench/game/cascade.c -o "$T/count.o"
-  leanc -O3 -DNDEBUG -c .lake/build/ir/HplPar.c -o "$T/HplPar.o"
+  leanc -O3 -DNDEBUG -c .lake/build/ir/LeanerPar.c -o "$T/LeanerPar.o"
   leanc -O2 -c bench/fgame/par/count-hpl.c -o "$T/count-hpl.o"
   WRAP=(-Wl,--wrap=lean_dec_ref_cold -Wl,--wrap=mi_free -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_io_mono_nanos_now)
   cp "$P/Join.lean" "$P/Old.lean" "$T/"
-  lk() { leanc "$T/$1.o" "$T/stub.o" "$T/HplPar.o" -o "$T/$1"; }
-  lkc() { leanc "$T/$1.o" "$T/stub.o" "$T/HplPar.o" "$T/count.o" "${WRAP[@]}" -o "$T/$1-count"; }
+  lk() { leanc "$T/$1.o" "$T/stub.o" "$T/LeanerPar.o" -o "$T/$1"; }
+  lkc() { leanc "$T/$1.o" "$T/stub.o" "$T/LeanerPar.o" "$T/count.o" "${WRAP[@]}" -o "$T/$1-count"; }
   hp() {
     n=$1; f=$2; shift 2
-    .lake/build/bin/hpl "$T/$f.lean" -o "$T/$n.c" --strict -Z allow-boxed -Z enable=par-rt "$@" 2>"$T/$n.log" \
+    .lake/build/bin/leaner "$T/$f.lean" -o "$T/$n.c" --strict -Z allow-boxed -Z enable=par-rt "$@" 2>"$T/$n.log" \
       || { grep -v ': note:' "$T/$n.log" | head -30 >&2; echo "platpar: hpl refused $f ($n)" >&2; exit 1; }
     leanc -O3 -DNDEBUG -c "$T/$n.c" -o "$T/$n.o"
   }
@@ -28,9 +28,9 @@ if [ -z "${NOBUILD:-}" ]; then
   grep -q '^static [a-z0-9_]* hpl_par_[A-Za-z0-9_]*update' "$T/par.c" || { echo "platpar: no join driver for update in $T/par.c" >&2; exit 1; }
   lean -c "$T/lean.c" "$T/Join.lean"; leanc -O3 -DNDEBUG -c "$T/lean.c" -o "$T/lean.o"; lk lean; lkc lean
   for t in $THREADS; do
-    hp hplrt$t Join --runtime hpl -Z allow-rt --threads $((t - 1))
+    hp hplrt$t Join --runtime leaner -Z allow-rt --threads $((t - 1))
     lk hplrt$t
-    leanc "$T/hplrt$t.o" "$T/stub.o" "$T/HplPar.o" "$T/count-hpl.o" -Wl,--wrap=malloc -Wl,--wrap=clock_gettime -o "$T/hplrt$t-count"
+    leanc "$T/hplrt$t.o" "$T/stub.o" "$T/LeanerPar.o" "$T/count-hpl.o" -Wl,--wrap=malloc -Wl,--wrap=clock_gettime -o "$T/hplrt$t-count"
   done
 fi
 for K in $KS; do

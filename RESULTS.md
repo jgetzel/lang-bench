@@ -10,7 +10,7 @@ Wall time on an AMD Ryzen 5 5600X (6 cores, 12 threads), 2026-12-20, for the 36 
 
 hpl is ahead of Rust on the allocation-heavy programs (binarytrees, cfold, deriv, nqueens, rbtree), where Rust allocates through the system malloc or `Rc`, and behind on the fixed-length array programs (vec3 9.6x, mat4 6.9x, board 3.4x) and nbody (1.5x). It is slower than stock Lean on cfold and deriv.
 
-Toolchains: rustc 1.99.0 (`--edition 2021 -C opt-level=3`); Lean 4.37.0-rc2 (`lean -c`, then `leanc -O3 -DNDEBUG`); hpl at its initial public release (`--runtime hpl`, then `leanc -O3 -DNDEBUG` with hpl's release toolchain); clang 21.1.8.
+Toolchains: rustc 1.99.0 (`--edition 2021 -C opt-level=3`); Lean 4.37.0-rc2 (`lean -c`, then `leanc -O3 -DNDEBUG`); hpl at its initial public release (`--runtime leaner`, then `leanc -O3 -DNDEBUG` with hpl's release toolchain); clang 21.1.8.
 
 | Program | Rust | Lean | hpl | hpl / Rust | hpl / Lean |
 |---|---:|---:|---:|---:|---:|

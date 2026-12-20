@@ -2,14 +2,14 @@
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
 . bench/hplcc.sh
-lake build hpl >&2
+lake build leaner >&2
 REPS=${REPS:-5}; THREADS=${THREADS:-"1 12"}
 O=.lake/fpbench; rm -rf $O; mkdir -p $O
 export LEAN_PATH=$PWD/$O
-lean -o $O/HplPar.olean -c $O/HplPar.c HplPar.lean
-leanc -O3 -c $O/HplPar.c -o $O/HplPar.o
-.lake/build/bin/hpl bench/parallel/fp/FpHpl.lean -o $O/hpl.c --decl step --decl f 2>/dev/null
-leanc -O3 -c $O/hpl.c -o $O/hpl.o; leanc $O/hpl.o $O/HplPar.o -o $O/hpl
+lean -o $O/LeanerPar.olean -c $O/LeanerPar.c LeanerPar.lean
+leanc -O3 -c $O/LeanerPar.c -o $O/LeanerPar.o
+.lake/build/bin/leaner bench/parallel/fp/FpHpl.lean -o $O/hpl.c --decl step --decl f 2>/dev/null
+leanc -O3 -c $O/hpl.c -o $O/hpl.o; leanc $O/hpl.o $O/LeanerPar.o -o $O/hpl
 for k in matmul-j nbody-update sha-load; do
   declare -A best=(); want=
   for _ in $(seq "$REPS"); do

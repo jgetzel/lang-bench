@@ -1,7 +1,7 @@
 hplcc_use() {
   local g
-  g=$(cd "$1" && shift && if [ $# -gt 0 ]; then lake -R "$@" query hplcc; else lake query hplcc; fi) || { echo "hplcc.sh: lake query hplcc failed in $1" >&2; return 1; }
-  export PATH=$g/bin:$PATH LEAN_CC=$g/bin/hpl-cc
+  g=$(cd "$1" && shift && if [ $# -gt 0 ]; then lake -R "$@" query leanercc; else lake query leanercc; fi) || { echo "hplcc.sh: lake query leanercc failed in $1" >&2; return 1; }
+  export PATH=$g/bin:$PATH LEAN_CC=$g/bin/leaner-cc
   hplcc_dir=$g
   hplcc_cc=$(sed -n 's/^cc=//p' "$g/config.sh")
   hplcc_rel_cflags=$(. "$g/config.sh"; echo "${rel_cflags[*]}")
