@@ -2,7 +2,7 @@ name = "game"
 defaultTargets = ["game"]
 
 [[require]]
-name = "hpl"
+name = "leaner"
 path = "../.."
 
 [[lean_exe]]
