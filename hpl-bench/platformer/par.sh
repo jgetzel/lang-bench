@@ -12,7 +12,7 @@ if [ -z "${NOBUILD:-}" ]; then
   leanc -O2 -c bench/game/cascade.c -o "$T/count.o"
   leanc -O3 -DNDEBUG -c .lake/build/ir/LeanerPar.c -o "$T/LeanerPar.o"
   leanc -O2 -c bench/fgame/par/count-hpl.c -o "$T/count-hpl.o"
-  WRAP=(-Wl,--wrap=lean_dec_ref_cold -Wl,--wrap=mi_free -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_io_mono_nanos_now)
+  WRAP=(-Wl,--wrap=lean_dec_ref_cold -Wl,--wrap=mi_free -Wl,--wrap=mi_malloc -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_io_mono_nanos_now)
   cp "$P/Join.lean" "$P/Old.lean" "$T/"
   lk() { leanc "$T/$1.o" "$T/stub.o" "$T/LeanerPar.o" -o "$T/$1"; }
   lkc() { leanc "$T/$1.o" "$T/stub.o" "$T/LeanerPar.o" "$T/count.o" "${WRAP[@]}" -o "$T/$1-count"; }

@@ -8,5 +8,5 @@ case $which in lean) o=.lake/build/ir/Game.c.o.export; (lake build >&2);; hpl) o
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 leanc -O2 -c cascade.c -o "$T/c.o"
 leanc -c ../../tests/shared/annot_stub.c -o "$T/stub.o"
-leanc "$o" "$T/c.o" "$T/stub.o" -Wl,--wrap=lean_dec_ref_cold -Wl,--wrap=mi_free -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_io_mono_nanos_now -o "$T/game"
+leanc "$o" "$T/c.o" "$T/stub.o" -Wl,--wrap=lean_dec_ref_cold -Wl,--wrap=mi_free -Wl,--wrap=mi_malloc -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_io_mono_nanos_now -o "$T/game"
 "$T/game" "$@" > /dev/null

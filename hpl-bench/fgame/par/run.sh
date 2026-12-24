@@ -13,7 +13,7 @@ if [ -z "${NOBUILD:-}" ]; then
   leanc -O2 -c bench/game/cascade.c -o "$T/count.o"
   leanc -O3 -DNDEBUG -c .lake/build/ir/LeanerPar.c -o "$T/LeanerPar.o"
   leanc -O2 -c "$P/count-hpl.c" -o "$T/count-hpl.o"
-  WRAP=(-Wl,--wrap=lean_dec_ref_cold -Wl,--wrap=mi_free -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_io_mono_nanos_now)
+  WRAP=(-Wl,--wrap=lean_dec_ref_cold -Wl,--wrap=mi_free -Wl,--wrap=mi_malloc -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_io_mono_nanos_now)
   cp bench/fgame/Natural.lean "$T/Natural.lean"
   python3 "$P/variant.py" bench/fgame/Natural.lean "$T/Np256.lean"
   python3 "$P/variant.py" bench/fgame/Natural.lean "$T/Live$NPL.lean" "$NPL" live

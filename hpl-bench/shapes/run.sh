@@ -13,7 +13,7 @@ for v in ${VARIANTS:-base full}; do
   lean -c lean.c Shapes.lean
   "$R/.lake/build/bin/leaner" Shapes.lean -o hpl.c --strict 2>hpl.log || { grep -v ': note:' hpl.log >&2; exit 1; }
   for b in lean hpl; do leanc -O3 -DNDEBUG -c $b.c -o $b.o; leanc $b.o -o plain-$b
-    leanc $b.o count.o -Wl,--wrap=lean_dec_ref_cold -Wl,--wrap=mi_free -Wl,--wrap=lean_alloc_object -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_io_mono_nanos_now -o shapes-$b; done
+    leanc $b.o count.o -Wl,--wrap=lean_dec_ref_cold -Wl,--wrap=mi_free -Wl,--wrap=mi_malloc -Wl,--wrap=lean_alloc_small_object_core -Wl,--wrap=lean_io_mono_nanos_now -o shapes-$b; done
   for m in $modes; do
     n1=10000; n2=20000; e1=10000; e2=20000; [ $m = tree ] && { n1=4; n2=6; e1=5461; e2=55987; }
     name=$m; [ $v = full ] && [ $m = flat ] && name=flat+task
