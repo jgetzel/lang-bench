@@ -1,4 +1,5 @@
 import Leaner.Annot
+open Leaner (unique)
 def evalA (i j : Nat) : Float :=
   1.0 / (((i + j) * (i + j + 1) / 2 + i + 1).toFloat)
 

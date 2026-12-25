@@ -74,8 +74,7 @@ with open(out, "w") as o:
         builds = [("rust", "release", os.path.join(W, p, "rust"))]
         for pp, b, src in rows:
             if pp == p:
-                for m in ("plain", "typed"):
-                    builds.append(("hpl", b if m == "plain" else b + "-typed", os.path.join(W, p, b + "-" + m, "main")))
+                builds.append(("hpl", b, os.path.join(W, p, b, "main")))
         live = []
         for lang, name, binp in builds:
             if not os.path.exists(binp):

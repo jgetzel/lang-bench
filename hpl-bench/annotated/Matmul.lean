@@ -1,4 +1,5 @@
 import Leaner.Annot
+open Leaner (unique)
 @[noinline] def fill (n : Nat) (seed : Nat) : unique FloatArray := Id.run do
   let mut a := FloatArray.emptyWithCapacity (n * n)
   for i in [0:n*n] do

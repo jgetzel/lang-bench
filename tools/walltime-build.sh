@@ -8,12 +8,11 @@ HPL_ROOT=$(cd "$(dirname "$HPL")/../../.." && pwd)
 LEANER_LEAN_PATH=$HPL_ROOT/.lake/build/lib/lean
 case ${1:-} in
 one)
-  shift; p=$1 b=$2 src=$3 mode=$4
-  d=$W/$p/$b-$mode; mkdir -p "$d"
+  shift; p=$1 b=$2 src=$3
+  d=$W/$p/$b; mkdir -p "$d"
   . "$ROOT/tools/leaner-link.sh"; LEANER_TC=$G
-  opts=(); [ "$mode" != typed ] || opts=(-Z typed)
-  { LEAN_PATH=$LEANER_LEAN_PATH "$HPL" "$ROOT/$src/Main.lean" -o "$d/main.c" --runtime leaner "${opts[@]}" &&
-    leaner_link "$d/main"; } > "$d/log" 2>&1 || { rm -f "$d/main"; echo "build FAIL $p $b $mode"; }
+  { LEAN_PATH=$LEANER_LEAN_PATH "$HPL" "$ROOT/$src/Main.lean" -o "$d/main.c" --runtime leaner &&
+    leaner_link "$d/main"; } > "$d/log" 2>&1 || { rm -f "$d/main"; echo "build FAIL $p $b"; }
   exit 0 ;;
 rust)
   shift; p=$1
@@ -39,5 +38,5 @@ for s in */spec; do
   done
 done
 J=${J:-12}
-while read -r p b src; do for m in plain typed; do echo "one $p $b $src $m"; done; done < "$W/rows" | xargs -P "$J" -L1 bash "$0"
+sed 's/^/one /' "$W/rows" | xargs -P "$J" -L1 bash "$0"
 cut -d' ' -f1 "$W/rows" | sort -u | xargs -P "$J" -I{} bash "$0" rust {}

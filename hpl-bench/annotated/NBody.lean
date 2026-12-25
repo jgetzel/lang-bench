@@ -1,4 +1,5 @@
 import Leaner.Annot
+open Leaner (unique copy)
 structure Body where
   x : Float
   y : Float

@@ -1,4 +1,5 @@
 import Leaner.Annot
+open Leaner (unique)
 structure Token where
   kind : UInt8
   start : Nat

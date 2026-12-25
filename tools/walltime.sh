@@ -17,7 +17,7 @@ meta date "$(date -Is)"; meta host "$label"; meta cpu "$(sed -n 's/^model name\t
 meta load_start "$(cut -d' ' -f1-3 /proc/loadavg)"; meta runs "$RUNS interleaved, median and min"; meta pinned no
 meta version_lean "$(lean --version)"; meta version_hpl "$HPL at $(git -C "$HPL_ROOT" rev-parse HEAD), binary sha256 $(sha256sum "$HPL" | cut -c1-12)"
 meta version_rustc "$(rustc --version)"; meta version_clang "$(clang --version | head -1)"; meta version_hpl_cc "$(cd "$HPL_ROOT" && lake query leanercc)"
-meta flags_hpl "leaner --runtime leaner (the default) and leaner --runtime leaner -Z typed; leanc -O3 -DNDEBUG -c, then leanc link, with the toolchain of lake query leanercc (release link flags, ThinLTO runtime)"
+meta flags_hpl "leaner --runtime leaner (the default); leanc -O3 -DNDEBUG -c, then leanc link, with the toolchain of lake query leanercc (release link flags, ThinLTO runtime)"
 meta flags_rust "rustc --edition 2021 -C opt-level=3 (cargo's release profile)"
 python3 tools/walltime.py "$W" "$RUNS" "$OUT"
 rc=$?

@@ -1,4 +1,5 @@
 import Leaner.Annot
+open Leaner (unique)
 @[noinline] def gen (n seed : Nat) : unique (Array Float) := Id.run do
   let mut a := Array.emptyWithCapacity n
   for i in [0:n] do

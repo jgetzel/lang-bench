@@ -3,6 +3,8 @@ public import Leaner.Annot
 import Leaner.Annot.NoAlloc
 import Leaner.Annot.CLayout
 
+open Leaner (unique)
+
 public section
 
 @[c_layout] structure Entity where
