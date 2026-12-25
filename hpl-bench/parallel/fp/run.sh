@@ -6,9 +6,9 @@ lake build leaner >&2
 REPS=${REPS:-5}; THREADS=${THREADS:-"1 12"}
 O=.lake/fpbench; rm -rf $O; mkdir -p $O
 export LEAN_PATH=$PWD/$O
-lean -o $O/LeanerPar.olean -c $O/LeanerPar.c LeanerPar.lean
+lean -R library -o $O/LeanerPar.olean -c $O/LeanerPar.c library/LeanerPar.lean
 leanc -O3 -c $O/LeanerPar.c -o $O/LeanerPar.o
-.lake/build/bin/leaner bench/parallel/fp/FpHpl.lean -o $O/hpl.c --decl step --decl f 2>/dev/null
+.lake/build/bin/leaner bench/parallel/fp/FpHpl.lean -o $O/hpl.c --runtime lean 2>$O/hpl.log || { cat $O/hpl.log >&2; exit 1; }
 leanc -O3 -c $O/hpl.c -o $O/hpl.o; leanc $O/hpl.o $O/LeanerPar.o -o $O/hpl
 for k in matmul-j nbody-update sha-load; do
   declare -A best=(); want=

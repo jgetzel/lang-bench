@@ -7,12 +7,12 @@ lake build leaner >&2
 REPS=${REPS:-5}; THREADS=${THREADS:-"1 2 4 8 16"}
 O=.lake/parbench; rm -rf $O; mkdir -p $O
 export LEAN_PATH=$PWD/$O
-lean -o $O/LeanerPar.olean -c $O/LeanerPar.c LeanerPar.lean
+lean -R library -o $O/LeanerPar.olean -c $O/LeanerPar.c library/LeanerPar.lean
 leanc -O3 -c $O/LeanerPar.c -o $O/LeanerPar.o
 lean -c $O/ref.c bench/parallel/hpl/ParHpl.lean
-.lake/build/bin/leaner bench/parallel/hpl/ParHpl.lean -o $O/hpl.c --decl matmul --decl mapHeavy 2>/dev/null
+.lake/build/bin/leaner bench/parallel/hpl/ParHpl.lean -o $O/hpl.c --runtime lean --decl matmul --decl mapHeavy 2>$O/hpl.log || { cat $O/hpl.log >&2; exit 1; }
 for v in ref hpl; do leanc -O3 -c $O/$v.c -o $O/$v.o; leanc $O/$v.o $O/LeanerPar.o -o $O/$v; done
-.lake/build/bin/leaner bench/parallel/hpl/ParHpl.lean -o $O/hplm.c --decl matmul --decl mapHeavy --decl main 2>$O/hplm.log \
+.lake/build/bin/leaner bench/parallel/hpl/ParHpl.lean -o $O/hplm.c --runtime lean --decl matmul --decl mapHeavy --decl main 2>$O/hplm.log \
   || { grep -v ': note:' $O/hplm.log >&2; echo "par: hpl refused ParHpl (with main)" >&2; exit 1; }
 leanc -O3 -DNDEBUG -c $O/hplm.c -o $O/hplm.o; leanc $O/hplm.o $O/LeanerPar.o -o $O/hplm
 for t in $THREADS; do

@@ -1,4 +1,6 @@
 import LeanerPar
+open LeanerPar
+
 structure Entity where
   x : Float
   y : Float

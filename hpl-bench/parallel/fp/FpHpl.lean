@@ -1,4 +1,5 @@
 import LeanerPar
+open LeanerPar
 
 def f (x : Float) : Float := x * 1.0000001 + 0.5
 
