@@ -39,7 +39,7 @@ for be in lean hpl; do
   [[ "$ins" =~ ^[0-9]+$ && "$ins0" =~ ^[0-9]+$ ]] && net=$((ins - ins0)) || net=NA
   printf 'result\tswarm-board-net\t%s\t%s\t%s\n' "$be" "$N" "$net"
 done
-cmp "$T/lean.out" "$T/hpl.out" && echo "# board: outputs equal (lean, hpl), $(wc -l < "$T/lean.out") lines" || { echo "# board: OUTPUTS DIFFER"; exit 1; }
+cmp "$T/lean.out" "$T/hpl.out" && echo "# board: outputs equal (lean, hpl), $(wc -l < "$T/lean.out") lines" || { echo "swarm: OUTPUTS DIFFER: the board of the hpl build is not the one of the lean build: $(diff "$T/lean.out" "$T/hpl.out" | head -4 | tr '\n' ' ')" >&2; exit 90; }
 M=SwarmLean/Cmd/Msgs.lean; cp "$M" "$T/Msgs.lean"; trap 'cp "$T/Msgs.lean" "$M"; rm -rf "$T"' EXIT
 sed -i "s/read your messages and continue, or/read your messages and continue ($(date +%s%N)), or/" "$M"
 ins=$(cd "$HERE/hpl" && perf stat -x, -e instructions:u env PATH="$PATH" lake build swarm-lean 2>&1 >/dev/null | awk -F, '/instructions:u/{print $1}') || ins=

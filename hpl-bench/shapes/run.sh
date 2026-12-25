@@ -17,7 +17,8 @@ for v in ${VARIANTS:-base full}; do
   for m in $modes; do
     n1=10000; n2=20000; e1=10000; e2=20000; [ $m = tree ] && { n1=4; n2=6; e1=5461; e2=55987; }
     name=$m; [ $v = full ] && [ $m = flat ] && name=flat+task
-    [ "$(./plain-hpl $m $n1 30)" = "$(./plain-lean $m $n1 30)" ] || { echo "shapes: RESULT MISMATCH mode=$m build=$v" >&2; exit 1; }
+    for b in lean hpl; do ./plain-$b $m $n1 30 > sum-$b || { echo "shapes: plain-$b failed (exit $?) mode=$m build=$v" >&2; exit 1; }; done
+    cmp -s sum-lean sum-hpl || { echo "shapes: RESULT MISMATCH mode=$m build=$v" >&2; exit 90; }
     for b in hpl lean; do
       set -- $(al $b $m $n1) $(al $b $m $n2)
       j=$(( ($(ins ./plain-$b $m $n2 60) - $(ins ./plain-$b $m $n2 20)) / 40 )); i=$(( j / e2 ))
